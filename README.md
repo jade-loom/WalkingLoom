@@ -4,7 +4,7 @@ Record a walk, weave it into a banner, and use that banner as the key to a redst
 
 **Minecraft Java Edition 1.21.11 · Fabric · Java 21**
 
-[Download the mod v1.6.0](https://github.com/jade-loom/WalkingLoom/releases/download/v1.6.0/walkingloom-1.6.0.jar) · [Download The Last Shuttle](https://github.com/jade-loom/WalkingLoom/releases/download/v1.6.0/the-last-shuttle-1.6.0.zip) · [All releases](https://github.com/jade-loom/WalkingLoom/releases)
+[Download the mod v1.7.0](https://github.com/jade-loom/WalkingLoom/releases/download/v1.7.0/walkingloom-1.7.0.jar) · [Download The Last Shuttle](https://github.com/jade-loom/WalkingLoom/releases/download/v1.7.0/the-last-shuttle-1.7.0.zip) · [All releases](https://github.com/jade-loom/WalkingLoom/releases)
 
 ![A route map, a woven banner, and the two locks illustrate recording a route, weaving a key, and opening a lock.](docs/images/walking-loom.png)
 
@@ -36,7 +36,9 @@ Right-click a Bound Route Lock with the **Tension Lens** to see how closely its 
 
 ## Play The Last Shuttle
 
-Explore Iona’s workshop in an eight-room Adventure campaign. Learn to weave and use banners, then repair routes, unfold bridges, reverse woven patterns, and pass a timed relay gate. The Keeper’s Journal gives you the next objective and optional hints.
+Explore Iona’s workshop in an eight-room Adventure campaign. Learn to weave and use banners, then repair routes, unfold bridges, reverse woven patterns, and pass a timed relay gate.
+
+Open **Hints** in the Keeper’s Journal if you get stuck. Each room has three clues, from a nudge to a walkthrough. They unlock after 30, 75, and 150 seconds spent in that room. Your timer pauses when you leave and resumes when you return.
 
 Room 1 starts with hands-on lessons. Read the six wall-mounted map guides as you weave a practice key, test a paired door, swap a banner with shears, and try the repair tools.
 
@@ -44,7 +46,7 @@ Right-click a **Brass Plaque** to read its inscription up close. The **Shuttle L
 
 Use the **Reverse Bobbin** on a placed Route Banner to read and walk its route from the other end. A **Loom Bridge** extends into a full walking surface when powered by redstone. Build your own mill with craftable woven panels, parquet, dyework tiles, brass trim, and linen, indigo, and madder plaster.
 
-Install the mod from the same release as the map. Extract the world folder into your Fabric profile’s `saves` folder, then open it in **Singleplayer**. [Download The Last Shuttle](https://github.com/jade-loom/WalkingLoom/releases/download/v1.6.0/the-last-shuttle-1.6.0.zip)
+Install the mod from the same release as the map. Extract the world folder into your Fabric profile’s `saves` folder, then open it in **Singleplayer**. [Download The Last Shuttle](https://github.com/jade-loom/WalkingLoom/releases/download/v1.7.0/the-last-shuttle-1.7.0.zip)
 
 Prefer to experiment in Creative? The lock gallery has both lock types, woven banners, and in-world guides. [Download the Creative lock gallery](https://github.com/jade-loom/WalkingLoom/releases/download/v1.2.0/walking-loom-creative-lock-gallery.zip)
 

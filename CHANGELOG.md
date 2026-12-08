@@ -2,6 +2,11 @@
 
 The releases include separate mod JAR and world ZIP downloads. The Classic world for 1.0–1.1 uses regular Route Locks so the five-room course can run with those original builds. The 1.2 world has Bound Route Locks. The journal and other workshop tools appear from 1.3 onward.
 
+## 1.7.0
+
+- Added three progressive Keeper’s Journal hints for each of the eight rooms. Hints unlock after 30, 75, and 150 seconds spent in that room, with a live countdown and separate progress for each player.
+- Updated the workshop’s journal guide and kept puzzle objectives spoiler-light.
+
 ## 1.6.0
 
 - Expanded The Last Shuttle to eight rooms with the Tension Bridge, the Unwinding, and the Shuttle Relay.

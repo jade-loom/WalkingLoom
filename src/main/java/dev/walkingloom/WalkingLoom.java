@@ -1,6 +1,9 @@
 package dev.walkingloom;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -43,10 +46,17 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.PushReaction;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public final class WalkingLoom implements ModInitializer {
     public static final String ID = "walkingloom";
+    static final AttachmentType<Map<String, Integer>> ROOM_HINT_SECONDS = AttachmentRegistry.create(
+            id("room_hint_time"), builder -> builder.persistent(RoomHints.CLOCK_CODEC).copyOnDeath()
+                    .syncWith(ByteBufCodecs.fromCodec(RoomHints.CLOCK_CODEC), AttachmentSyncPredicate.targetOnly()));
+    static final AttachmentType<Map<String, Integer>> ROOM_HINT_PARTIAL_SECONDS =
+            AttachmentRegistry.createDefaulted(id("room_hint_partial"), HashMap::new);
     public static final DataComponentType<Route> ROUTE = Registry.register(
             BuiltInRegistries.DATA_COMPONENT_TYPE, id("route"),
             DataComponentType.<Route>builder().persistent(Route.CODEC)
@@ -156,6 +166,7 @@ public final class WalkingLoom implements ModInitializer {
     public void onInitialize() {
         PayloadTypeRegistry.playS2C().register(RouteViewerPayload.TYPE, RouteViewerPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(WorkshopPayload.TYPE, WorkshopPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(JournalPayload.TYPE, JournalPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(PlaquePayload.TYPE, PlaquePayload.CODEC);
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.REDSTONE_BLOCKS).register(entries -> {
             entries.accept(LOCK_ITEM);

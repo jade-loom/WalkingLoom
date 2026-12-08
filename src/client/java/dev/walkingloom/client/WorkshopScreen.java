@@ -1,13 +1,18 @@
 package dev.walkingloom.client;
 
+import dev.walkingloom.JournalPayload;
+import dev.walkingloom.RoomHints;
 import dev.walkingloom.WorkshopPayload;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+
+import java.util.List;
 
 final class WorkshopScreen extends Screen {
     private static final String TEXT = "workshop.walkingloom.";
@@ -25,20 +30,32 @@ final class WorkshopScreen extends Screen {
     private static final Identifier GAUGE_ICON = Identifier.fromNamespaceAndPath("walkingloom", "survey_lens");
 
     private final WorkshopPayload payload;
+    private final List<BlockPos> seals;
     private final ItemStack icon;
     private int page;
-    private boolean hint;
+    private boolean showingHints;
+    private int revealedHint;
     private int left;
     private int top;
     private int panelWidth;
     private int panelHeight;
     private Button previous;
     private Button next;
+    private Button toggleHints;
     private Button reveal;
 
     WorkshopScreen(WorkshopPayload payload) {
+        this(payload, List.of());
+    }
+
+    WorkshopScreen(JournalPayload journal) {
+        this(new WorkshopPayload(WorkshopPayload.JOURNAL, journal.cleared(), journal.seals().size()), journal.seals());
+    }
+
+    private WorkshopScreen(WorkshopPayload payload, List<BlockPos> seals) {
         super(label(payload.typeId() == WorkshopPayload.JOURNAL ? "journal.title" : "gauge.title"));
         this.payload = payload;
+        this.seals = seals;
         icon = new ItemStack(BuiltInRegistries.ITEM.getValue(isJournal() ? JOURNAL_ICON : GAUGE_ICON));
         page = Math.max(0, Math.min(payload.value(), payload.total() - 1));
     }
@@ -57,10 +74,17 @@ final class WorkshopScreen extends Screen {
                     left + 13, bottom, 33, 18));
             next = addRenderableWidget(new LoomButton(font, label("next"), button -> changePage(1),
                     left + 50, bottom, 33, 18));
-            reveal = addRenderableWidget(new LoomButton(font, label("hint.show"), button -> {
-                hint = !hint;
-                updateButtons();
-            }, left + panelWidth - 107, bottom, 94, 18));
+            if (!seals.isEmpty()) {
+                toggleHints = addRenderableWidget(new LoomButton(font, label("hint.open"), button -> {
+                    showingHints = !showingHints;
+                    revealedHint = 0;
+                    updateButtons();
+                }, left + panelWidth - 77, bottom, 64, 18));
+                reveal = addRenderableWidget(new LoomButton(font, label("hint.open"), button -> {
+                    revealedHint++;
+                    updateButtons();
+                }, left + panelWidth - 171, bottom, 88, 18));
+            }
             updateButtons();
         }
     }
@@ -68,6 +92,13 @@ final class WorkshopScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    @Override
+    public void tick() {
+        if (showingHints) {
+            updateButtons();
+        }
     }
 
     @Override
@@ -121,15 +152,41 @@ final class WorkshopScreen extends Screen {
         graphics.drawString(font, status, textX, pageTop + 10, SHADOW_INK, false);
         graphics.drawString(font, label(chapter + "title"), textX, pageTop + 25, INK, false);
         stitches(graphics, textX, rightEdge - 10, pageTop + 38, 0xffb69373);
+        if (showingHints) {
+            drawHints(graphics, chapter, textX, textWidth, pageTop + 47, pageBottom);
+            return;
+        }
         boolean compact = panelHeight < 195;
         if (!compact) {
             graphics.drawWordWrap(font, label(chapter + "note"), textX, pageTop + 46, textWidth, INK, false);
         }
         int detailY = compact ? pageTop + 46 : pageBottom - 48;
         graphics.fill(textX - 4, detailY - 5, rightEdge - 8, pageBottom - 6, PAPER_SHADE);
-        Component detail = payload.value() == states && page == states - 1 && !hint ? label("journal.complete")
-                : label(chapter + (hint ? "hint" : "task"));
+        Component detail = payload.value() == states && page == states - 1 ? label("journal.complete")
+                : label(chapter + "task");
         graphics.drawWordWrap(font, detail, textX, detailY, textWidth - 5, INK, false);
+    }
+
+    private void drawHints(GuiGraphics graphics, String chapter, int x, int textWidth, int y, int bottom) {
+        int elapsed = hintTime();
+        var delays = RoomHints.UNLOCK_SECONDS;
+        int available = 0;
+        while (available < delays.size() && elapsed >= delays.get(available)) {
+            available++;
+        }
+        Component heading = revealedHint == 0 ? label("hint.title")
+                : Component.translatable(TEXT + "hint.number", revealedHint, delays.size());
+        graphics.drawString(font, heading, x, y, TEAL, false);
+        Component text = revealedHint == 0 ? label("hint.description") : label(chapter + "hint." + revealedHint);
+        graphics.drawWordWrap(font, text, x, y + 13, textWidth, INK, false);
+        if (available < delays.size()) {
+            Component countdown = Component.translatable(TEXT + "hint.countdown", available + 1, delays.get(available) - elapsed);
+            graphics.drawString(font, countdown, x, bottom - 15, COPPER, false);
+        }
+    }
+
+    private int hintTime() {
+        return minecraft.player == null ? 0 : RoomHints.seconds(minecraft.player, seals.get(page));
     }
 
     private void drawGauge(GuiGraphics graphics) {
@@ -182,14 +239,23 @@ final class WorkshopScreen extends Screen {
 
     private void changePage(int delta) {
         page += delta;
-        hint = false;
+        showingHints = false;
+        revealedHint = 0;
         updateButtons();
     }
 
     private void updateButtons() {
         previous.active = page > 0;
         next.active = page < Math.min(payload.value(), payload.total() - 1);
-        reveal.setMessage(label(hint ? "hint.hide" : "hint.show"));
+        if (toggleHints != null) {
+            toggleHints.setMessage(label(showingHints ? "hint.close" : "hint.open"));
+            var delays = RoomHints.UNLOCK_SECONDS;
+            reveal.visible = showingHints && revealedHint < delays.size();
+            if (reveal.visible) {
+                reveal.setMessage(Component.translatable(TEXT + "hint.reveal", revealedHint + 1));
+                reveal.active = hintTime() >= delays.get(revealedHint);
+            }
+        }
     }
 
     private static Component label(String key) {

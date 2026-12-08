@@ -37,10 +37,10 @@ final class MillRooms {
     }
 
     static void build(ServerLevel level) {
-        plaque(level, new BlockPos(10, FEET, -68), "TENSION BRIDGE", "Throw both levers.", "Walk the cloth route.");
-        plaque(level, new BlockPos(10, FEET, -84), "REVERSE BOBBIN", "Use it on the cloth.", "Then reread the map.");
-        plaque(level, new BlockPos(8, FEET, -97), "SHUTTLE RELAY", "Walk the side lock's route.", "Cross before it shuts.");
-        plaque(level, new BlockPos(9, FEET, -103), "FINAL PATTERN", "Reverse the cloth.", "Follow each rise and drop.");
+        plaque(level, new BlockPos(10, FEET, -68), "TENSION BRIDGE", "Floor plates and controls");
+        plaque(level, new BlockPos(10, FEET, -84), "WINDING STATION", "Bobbin supplies");
+        plaque(level, new BlockPos(8, FEET, -97), "SHUTTLE RELAY", "Timed gate");
+        plaque(level, new BlockPos(9, FEET, -103), "FINAL PATTERN", "Keeper's landing ahead");
         fill(level, new BlockPos(1, FEET, -100), new BlockPos(15, FEET + 5, -100), WalkingLoom.LINEN_PLASTER);
         fill(level, new BlockPos(7, FEET, -100), new BlockPos(9, FEET + 4, -100), WalkingLoom.LOOM_RIB);
         fill(level, new BlockPos(3, FEET + 3, -100), new BlockPos(13, FEET + 3, -100), WalkingLoom.SELVEDGE_WALL);

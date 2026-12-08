@@ -1,5 +1,6 @@
 package dev.walkingloom.client;
 
+import dev.walkingloom.JournalPayload;
 import dev.walkingloom.PlaquePayload;
 import dev.walkingloom.RouteViewerPayload;
 import dev.walkingloom.WalkingLoom;
@@ -39,6 +40,8 @@ public final class WalkingLoomClient implements ClientModInitializer {
                 client.setScreen(new WorkshopScreen(payload));
             }
         });
+        ClientPlayNetworking.registerGlobalReceiver(JournalPayload.TYPE,
+                (payload, context) -> context.client().setScreen(new WorkshopScreen(payload)));
         ClientPlayNetworking.registerGlobalReceiver(PlaquePayload.TYPE, (payload, context) -> {
             if (!payload.lines().isEmpty()) {
                 context.client().setScreen(new WorkshopPlaqueScreen(payload));

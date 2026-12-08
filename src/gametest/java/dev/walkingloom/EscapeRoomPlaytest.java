@@ -2,6 +2,9 @@ package dev.walkingloom;
 
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -21,6 +24,7 @@ import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.lwjgl.glfw.GLFW;
 
 import static dev.walkingloom.EscapeRooms.*;
 import static dev.walkingloom.FirstRoomWorkshop.*;
@@ -30,7 +34,7 @@ final class EscapeRoomPlaytest {
 
     static void verify(ClientGameTestContext context, TestServerContext server, boolean legacy) {
         if (!legacy) {
-            openJournal(context, server, "last-shuttle-journal");
+            verifyTimedHints(context, server);
             verifyFirstRoomWorkshop(context, server);
         }
         Room first = ROOMS.getFirst();
@@ -286,13 +290,70 @@ final class EscapeRoomPlaytest {
         });
     }
 
-    private static void openJournal(ClientGameTestContext context, TestServerContext server, String screenshot) {
+    private static void verifyTimedHints(ClientGameTestContext context, TestServerContext server) {
+        useJournal(server);
+        context.waitFor(client -> client.screen != null && client.screen.getTitle().getString().equals("Keeper’s Journal"), 40);
+        context.runOnClient(client -> press(journalButton(client.screen, "Hints"), client.screen));
+        context.runOnClient(client -> require(!journalButton(client.screen, "Reveal hint 1").active,
+                "The first hint opened before any time elapsed"));
+        context.takeScreenshot("last-shuttle-hints-locked");
+
+        Room first = ROOMS.getFirst();
+        Room second = ROOMS.get(1);
+        context.waitFor(client -> RoomHints.seconds(client.player, first.latch()) >= 1, 60);
+        server.runOnServer(game -> {
+            var player = game.getPlayerList().getPlayers().getFirst();
+            for (int tick = 0; tick < 40; tick++) {
+                RoomHints.tick(player.level(), second.latch(), second.number());
+            }
+            require(RoomHints.seconds(player, second.latch()) == 0, "Room one advanced room two's hint timer");
+        });
+
+        for (int i = 0; i < RoomHints.UNLOCK_SECONDS.size(); i++) {
+            int hint = i + 1;
+            int unlockTime = RoomHints.UNLOCK_SECONDS.get(i);
+            server.runOnServer(game -> {
+                var player = game.getPlayerList().getPlayers().getFirst();
+                int remaining = unlockTime - RoomHints.seconds(player, first.latch());
+                for (int tick = 0; tick < remaining * 20; tick++) {
+                    RoomHints.tick(player.level(), first.latch(), first.number());
+                }
+                require(RoomHints.seconds(player, first.latch()) == unlockTime, "Hint timer missed its threshold");
+            });
+            String button = "Reveal hint " + hint;
+            context.waitFor(client -> journalButton(client.screen, button).active, 40);
+            context.runOnClient(client -> press(journalButton(client.screen, button), client.screen));
+            if (hint < RoomHints.UNLOCK_SECONDS.size()) {
+                context.runOnClient(client -> require(!journalButton(client.screen, "Reveal hint " + (hint + 1)).active,
+                        "A later hint unlocked early"));
+            }
+        }
+        context.takeScreenshot("last-shuttle-hints-revealed");
+        context.runOnClient(client -> client.screen.onClose());
+    }
+
+    private static Button journalButton(Screen screen, String message) {
+        return screen.children().stream().filter(child -> child instanceof Button button
+                        && button.getMessage().getString().equals(message))
+                .map(Button.class::cast).findFirst().orElseThrow();
+    }
+
+    private static void press(Button button, Screen screen) {
+        screen.setFocused(button);
+        require(button.keyPressed(new KeyEvent(GLFW.GLFW_KEY_ENTER, 0, 0)), "The journal button could not be pressed");
+    }
+
+    private static void useJournal(TestServerContext server) {
         server.runOnServer(game -> {
             var player = game.getPlayerList().getPlayers().getFirst();
             var journal = journal();
             player.setItemInHand(InteractionHand.MAIN_HAND, journal);
             player.gameMode.useItem(player, player.level(), journal, InteractionHand.MAIN_HAND);
         });
+    }
+
+    private static void openJournal(ClientGameTestContext context, TestServerContext server, String screenshot) {
+        useJournal(server);
         captureScreen(context, "Keeper’s Journal", screenshot);
     }
 

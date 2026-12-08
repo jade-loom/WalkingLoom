@@ -121,7 +121,10 @@ final class EscapeRooms {
                 if (!legacy) {
                     FirstRoomWorkshop.reset(game.overworld());
                 }
-                var inventory = game.getPlayerList().getPlayers().getFirst().getInventory();
+                var player = game.getPlayerList().getPlayers().getFirst();
+                player.removeAttached(WalkingLoom.ROOM_HINT_SECONDS);
+                player.removeAttached(WalkingLoom.ROOM_HINT_PARTIAL_SECONDS);
+                var inventory = player.getInventory();
                 inventory.clearContent();
                 if (!legacy) {
                     inventory.setItem(0, journal());

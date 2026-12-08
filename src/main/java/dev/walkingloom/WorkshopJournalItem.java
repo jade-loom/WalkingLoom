@@ -28,7 +28,11 @@ final class WorkshopJournalItem extends Item {
                 }
                 cleared++;
             }
-            ServerPlayNetworking.send(serverPlayer, new WorkshopPayload(WorkshopPayload.JOURNAL, cleared, seals.size()));
+            if (ServerPlayNetworking.canSend(serverPlayer, JournalPayload.TYPE)) {
+                ServerPlayNetworking.send(serverPlayer, new JournalPayload(cleared, seals));
+            } else {
+                ServerPlayNetworking.send(serverPlayer, new WorkshopPayload(WorkshopPayload.JOURNAL, cleared, seals.size()));
+            }
             return InteractionResult.SUCCESS_SERVER;
         }
         return InteractionResult.SUCCESS;

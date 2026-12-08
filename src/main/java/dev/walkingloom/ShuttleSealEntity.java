@@ -29,7 +29,11 @@ final class ShuttleSealEntity extends BlockEntity {
     }
 
     static void tick(Level level, BlockPos pos, BlockState state, ShuttleSealEntity seal) {
-        if (!(level instanceof ServerLevel server) || seal.trigger == null || !level.hasChunkAt(seal.trigger)) {
+        if (!(level instanceof ServerLevel server) || seal.trigger == null) {
+            return;
+        }
+        RoomHints.tick(server, pos, seal.chapter);
+        if (state.getValue(ShuttleSealBlock.SEALED) || !level.hasChunkAt(seal.trigger)) {
             return;
         }
         var trigger = level.getBlockState(seal.trigger);
