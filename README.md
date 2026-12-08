@@ -6,6 +6,8 @@ Record a walk, weave it into a banner, and use that banner as the key to a redst
 
 [Download the mod v1.7.0](https://github.com/jade-loom/WalkingLoom/releases/download/v1.7.0/walkingloom-1.7.0.jar) · [Download The Last Shuttle](https://github.com/jade-loom/WalkingLoom/releases/download/v1.7.0/the-last-shuttle-1.7.0.zip) · [All releases](https://github.com/jade-loom/WalkingLoom/releases)
 
+[How to weave](#record-weave-and-unlock) · [Survival recipes](#survival-recipes) · [Play the escape rooms](#play-the-last-shuttle)
+
 ![A route map, a woven banner, and the two locks illustrate recording a route, weaving a key, and opening a lock.](docs/images/walking-loom.png)
 
 ## Install
@@ -14,17 +16,13 @@ Record a walk, weave it into a banner, and use that banner as the key to a redst
 2. Put the **Walking Loom** JAR and **Fabric API** in the profile’s `mods` folder. For multiplayer, install both on the server and each client. [Fabric API for 1.21.11](https://modrinth.com/mod/fabric-api/version/0.141.7%2B1.21.11)
 3. Launch the Fabric profile with **Java 21**.
 
-## Survival recipes
-
-[![Crafting guide for five items. For the Route Spool, put a stick in the center and string on each of its four sides. The Route Lock rows are iron–redstone–iron, redstone–cobblestone–redstone, and three iron ingots. The Bound Route Lock uses a Route Lock and an amethyst shard. The Route Door uses an iron door, a copper ingot, and redstone dust. The Tension Lens uses a spyglass and a copper ingot. The last three recipes are shapeless.](docs/images/survival-recipes-minecraft-1.21.11.png)](docs/images/survival-recipes-minecraft-1.21.11.png)
-
 ## Record, weave, and unlock
 
 1. **Record.** Stand on a full block and right-click with an empty Route Spool. Walk 4–64 steps, then right-click again to save. Move one horizontal block at a time. A step can climb or drop one block. Sneak-right-click with the spool to clear its route.
-2. **Weave.** Hold the recorded spool in your main hand and a plain banner in your offhand. Sneak-right-click a loom to weave your Route Banner.
+2. **Weave.** Hold the recorded spool in your main hand and a plain banner in your offhand. Sneak-right-click a vanilla loom or a **Shuttle Loom** to weave your Route Banner. Use the Shuttle Loom normally to add decorative banner patterns.
 3. **Mount.** Place a Route Lock. Sneak-right-click its top with the woven banner to mount it.
 4. **Read.** Right-click the banner to open its map. Cyan marks the start, gold marks the finish, green marks a climb, and coral marks a drop. A mounted banner that fits its lock also shows a floor guide for five seconds from the moment you open the map.
-5. **Unlock.** Stand on the square directly in front of the marked face, right-click the lock, and walk the route shown on the banner. A successful route sends a redstone pulse that gets longer with each recorded step.
+5. **Unlock.** Stand on the square directly in front of the marked face, right-click the lock, and walk the route shown on the banner. A successful route sends a redstone pulse for **10 ticks per recorded step**.
 
 ## Locks and doors
 
@@ -34,6 +32,8 @@ Record a walk, weave it into a banner, and use that banner as the key to a redst
 
 Right-click a Bound Route Lock with the **Tension Lens** to see how closely its mounted banner matches the reference.
 
+Use a **Reverse Bobbin** on a placed Route Banner to flip the route end to end. Right-click the banner again to see the new path. A **Loom Bridge** extends into a full walking surface when powered by redstone and folds away when power stops.
+
 ## Play The Last Shuttle
 
 Explore Iona’s workshop in an eight-room Adventure campaign. Learn to weave and use banners, then repair routes, unfold bridges, reverse woven patterns, and pass a timed relay gate.
@@ -42,12 +42,30 @@ Open **Hints** in the Keeper’s Journal if you get stuck. Each room has three c
 
 Room 1 starts with hands-on lessons. Read the six wall-mounted map guides as you weave a practice key, test a paired door, swap a banner with shears, and try the repair tools.
 
-Right-click a **Brass Plaque** to read its inscription up close. The **Shuttle Loom** can weave route banners and apply regular banner patterns. Animated **Bobbin Lamps**, **Woven Panels**, **Yarn Racks**, **Route Start Tiles**, and **Cap Sockets** are available in the Creative inventory and the Survival recipe book.
-
-Use the **Reverse Bobbin** on a placed Route Banner to read and walk its route from the other end. A **Loom Bridge** extends into a full walking surface when powered by redstone. Build your own mill with craftable woven panels, parquet, dyework tiles, brass trim, and linen, indigo, and madder plaster.
+The map supplies the **Keeper’s Journal**, **Iona’s Shuttle**, and **Selvedge Shears** as you play. The **Shuttle Seals** light up as you clear rooms.
 
 Install the mod from the same release as the map. Extract the world folder into your Fabric profile’s `saves` folder, then open it in **Singleplayer**. [Download The Last Shuttle](https://github.com/jade-loom/WalkingLoom/releases/download/v1.7.0/the-last-shuttle-1.7.0.zip)
 
 Prefer to experiment in Creative? The lock gallery has both lock types, woven banners, and in-world guides. [Download the Creative lock gallery](https://github.com/jade-loom/WalkingLoom/releases/download/v1.2.0/walking-loom-creative-lock-gallery.zip)
+
+## Survival recipes
+
+The Route Spool and Route Lock use the grid shown. Shapeless recipes accept ingredients in any slot. Click a chart to view it at full size.
+
+### Route tools and redstone
+
+[![Eight recipes. Route Spool takes a center stick with string on its four sides. Route Lock uses rows of iron–redstone–iron, redstone–cobblestone–redstone, and three iron ingots. Bound Route Lock uses a Route Lock and amethyst shard. Route Door uses an iron door, copper ingot, and redstone. Tension Lens uses a spyglass and copper ingot. Reverse Bobbin uses a Route Spool and amethyst shard. Loom Bridge uses spruce planks, copper ingot, and redstone. Shuttle Loom uses a loom, copper ingot, and cyan wool.](docs/images/crafting-route-tools.png)](docs/images/crafting-route-tools.png)
+
+### Workshop blocks
+
+Name a **Brass Plaque** at an anvil before placing it, then right-click to read it up close.
+
+[![Six recipes. Brass Plaque uses a wooden sign and copper ingot. Bobbin Lamp uses a lantern, copper ingot, and string. Yarn Rack uses a stick, cyan wool, and orange wool. Route Start Tile uses copper ingot and cyan terracotta. Cap Socket uses copper and gold ingots. Woven Panel uses copper ingot and cyan wool and yields four.](docs/images/crafting-workshop.png)](docs/images/crafting-workshop.png)
+
+### Mill walls, floors, and trim
+
+In v1.7.0, **Woven Panel** and **Twill Wall** share the same ingredients and may compete for the same crafting result. Both are available in Creative.
+
+[![Nine recipes, each yielding four blocks. Warp Board uses oak planks and string. Twill Wall uses cyan wool and copper ingot. Selvedge Wall uses purple wool and copper ingot. Shuttle Parquet uses spruce planks and orange dye. Dyework Tile uses terracotta and cyan dye. Loom Rib uses dark oak planks and copper ingot. Linen, Indigo, and Madder Plaster combine calcite with white, cyan, or pink dye respectively.](docs/images/crafting-mill-materials.png)](docs/images/crafting-mill-materials.png)
 
 [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/jade-loom/WalkingLoom/issues)
