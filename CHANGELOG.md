@@ -1,0 +1,39 @@
+# Changelog
+
+The releases include separate mod JAR and world ZIP downloads. The Classic world for 1.0–1.1 uses regular Route Locks so the five-room course can run with those original builds. The 1.2 world has Bound Route Locks. The journal and other workshop tools appear from 1.3 onward.
+
+## 1.4.0
+
+- Added the Route Door. Pair it to a regular or Bound Route Lock with the Tension Lens. It opens for that lock's pulse and ignores redstone.
+- Upgraded all five gates in The Last Shuttle to Route Doors that stay open after completion.
+- Added shapeless survival recipes for the Route Door and Tension Lens.
+
+## 1.3.0
+
+- Introduced The Last Shuttle, a five-room Adventure campaign in Iona's workshop.
+- Added Keeper's Journal entries and optional hints, Iona’s Shuttle, Selvedge Shears, the Tension Lens match gauge, and Shuttle Seals.
+- Switched the journal, gauge, and route map to light parchment interfaces with shadow-free text.
+
+## 1.2.0
+
+- Added the Bound Route Lock. It remembers a reference pattern and accepts mounted banners at 80% similarity or higher. Players walk the mounted banner’s route.
+- Added the Creative lock test world and a high-resolution four-map guide for each lock.
+- The archived world download is the five-room test course with both types of Route Lock.
+
+## 1.1.2
+
+- Redstone pulses now last 10 game ticks per recorded move.
+
+## 1.1.1
+
+- World route markers expire 100 game ticks after the banner is opened, including time spent in the viewer.
+
+## 1.1.0
+
+- Added the graphical Route Banner viewer with step-by-step playback.
+- Added in-world route markers for banners installed over Route Locks.
+
+## 1.0.0
+
+- Added the Route Spool, loom weaving, Route Banners, and Route Locks.
+- Recorded routes support turns, climbs, and descents. Walking the woven pattern activates the lock.
