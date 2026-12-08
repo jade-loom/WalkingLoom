@@ -1,0 +1,10 @@
+.gradle/
+.gradle-user/
+build/
+run/
+verification/
+logs/
+releases/
+/The Last Shuttle - *.zip
+.idea/
+*.iml

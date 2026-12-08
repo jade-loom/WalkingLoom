@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,powered=false": {
+      "model": "walkingloom:block/bound_route_lock"
+    },
+    "facing=east,powered=false": {
+      "model": "walkingloom:block/bound_route_lock",
+      "y": 90
+    },
+    "facing=south,powered=false": {
+      "model": "walkingloom:block/bound_route_lock",
+      "y": 180
+    },
+    "facing=west,powered=false": {
+      "model": "walkingloom:block/bound_route_lock",
+      "y": 270
+    },
+    "facing=north,powered=true": {
+      "model": "walkingloom:block/bound_route_lock_powered"
+    },
+    "facing=east,powered=true": {
+      "model": "walkingloom:block/bound_route_lock_powered",
+      "y": 90
+    },
+    "facing=south,powered=true": {
+      "model": "walkingloom:block/bound_route_lock_powered",
+      "y": 180
+    },
+    "facing=west,powered=true": {
+      "model": "walkingloom:block/bound_route_lock_powered",
+      "y": 270
+    }
+  }
+}

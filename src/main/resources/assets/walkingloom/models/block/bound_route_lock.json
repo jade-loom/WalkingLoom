@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "walkingloom:block/route_lock_top",
+    "front": "walkingloom:block/bound_route_lock_front",
+    "side": "walkingloom:block/route_lock_side"
+  }
+}

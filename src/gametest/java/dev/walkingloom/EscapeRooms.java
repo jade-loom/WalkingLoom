@@ -1,0 +1,466 @@
+package dev.walkingloom;
+
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.minecraft.advancements.criterion.BlockPredicate;
+import net.minecraft.advancements.criterion.StatePropertiesPredicate;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.AdventureModePredicate;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+final class EscapeRooms {
+    private static final String WORLD_NAME = "The Last Shuttle - Walking Loom";
+    private static final String PACK = "walking_loom_escape";
+    static final int FEET = 64;
+
+    static final List<Room> ROOMS = List.of(
+            new Room(1, "The First Thread", 0, 5, Direction.NORTH,
+                    Blocks.POLISHED_ANDESITE, Blocks.WAXED_CUT_COPPER, Blocks.OCHRE_FROGLIGHT),
+            new Room(2, "High Stitch", -16, 5, Direction.NORTH,
+                    Blocks.DARK_PRISMARINE, Blocks.PRISMARINE_BRICKS, Blocks.VERDANT_FROGLIGHT),
+            new Room(3, "Iona's Bench", -32, 4, Direction.NORTH,
+                    Blocks.STRIPPED_SPRUCE_WOOD, Blocks.WAXED_OXIDIZED_CUT_COPPER, Blocks.SHROOMLIGHT),
+            new Room(4, "Tension Gallery", -48, 4, Direction.NORTH,
+                    Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.AMETHYST_BLOCK, Blocks.PEARLESCENT_FROGLIGHT),
+            new Room(5, "The East Gate", -64, 4, Direction.EAST,
+                    Blocks.DEEPSLATE_TILES, Blocks.GILDED_BLACKSTONE, Blocks.OCHRE_FROGLIGHT));
+
+    static final Route FIRST = route(step(1, 0), step(2, 0), step(2, -1), step(2, -2));
+    static final Route HIGH = route(step(1, 0), step(2, 0), new Route.Cell(2, 1, -1),
+            new Route.Cell(2, 1, -2), new Route.Cell(1, 1, -2));
+    static final Route WEAVE = route(step(1, 0), step(2, 0), step(2, -1), step(3, -1), step(3, -2));
+    static final Route REFERENCE = route(step(1, 0), step(2, 0), step(2, -1), step(2, -2), step(1, -2));
+    static final Route MATCH = route(step(1, 0), step(2, 0), step(2, -1), step(2, -2), step(3, -2));
+    static final Route REJECT = route(step(1, 0), step(2, 0), step(2, -1), step(3, -1), step(4, -1));
+    static final Route EAST = route(step(0, -1), new Route.Cell(0, 1, -2), new Route.Cell(1, 1, -2),
+            step(2, -2), step(2, -3), step(1, -3), step(0, -3), step(0, -4));
+    static final Route EAST_REFERENCE = route(step(0, -1), new Route.Cell(0, 1, -2), new Route.Cell(1, 1, -2),
+            step(2, -2), step(2, -3), step(1, -3), step(0, -3), step(-1, -3));
+
+    static final BlockPos RECORD_START = new BlockPos(10, FEET, -21);
+    static final BlockPos LOOM = new BlockPos(14, FEET, -20);
+    static final BlockPos WEAVE_BARREL = new BlockPos(13, FEET, -19);
+    static final BlockPos MATCH_BARREL = new BlockPos(12, FEET, -36);
+    static final BlockPos REFERENCE_DISPLAY = new BlockPos(10, FEET, -44);
+    static final BlockPos EAST_BARREL = new BlockPos(12, FEET, -51);
+    static final BlockPos FIRST_SOCKET = new BlockPos(7, FEET - 1, -53);
+    static final BlockPos SECOND_SOCKET = new BlockPos(7, FEET - 1, -52);
+
+    private EscapeRooms() {}
+
+    static void create(ClientGameTestContext context, boolean legacy) {
+        try (var world = context.worldBuilder().adjustSettings(settings -> {
+            settings.setName(legacy ? "The Last Shuttle - Classic" : WORLD_NAME);
+            settings.setAllowCommands(false);
+        }).create()) {
+            var server = world.getServer();
+            context.getInput().resizeWindow(1280, 720);
+            writeProgression(world.getWorldSave().getSaveDirectory().resolve("datapacks").resolve(PACK), legacy);
+            server.runOnServer(game -> {
+                game.getPackRepository().reload();
+                build(game.overworld(), legacy);
+                if (!legacy) {
+                    game.getPlayerList().getPlayers().getFirst().getInventory().setItem(0, journal());
+                }
+            });
+            server.runCommand("datapack enable \"file/" + PACK + "\"");
+            server.runCommand("difficulty peaceful");
+            server.runCommand("defaultgamemode adventure");
+            server.runCommand("gamemode adventure @p");
+            server.runCommand("setworldspawn 8 64 14");
+            server.runCommand("spawnpoint @p 8 64 14");
+            server.runCommand("tp @p 8.5 64 14.5 180 2");
+            context.waitFor(client -> client.player.getBlockY() == FEET && client.player.getBlockZ() == 14);
+            context.waitTicks(20);
+            if (!server.computeOnServer(game -> game.getFunctions().get(Identifier.parse(PACK + ":tick")).isPresent())) {
+                throw new IllegalStateException("The workshop supply pack did not load");
+            }
+            context.takeScreenshot("escape-room-1");
+
+            EscapeRoomPlaytest.verify(context, server, legacy);
+            context.waitTicks(95);
+            server.runOnServer(game -> {
+                for (Room room : ROOMS) {
+                    if (!game.overworld().getBlockState(room.door()).getValue(DoorBlock.OPEN)) {
+                        throw new IllegalStateException("The workshop gate in room " + room.number + " did not stay open");
+                    }
+                }
+                resetPuzzles(game.overworld(), legacy);
+                var inventory = game.getPlayerList().getPlayers().getFirst().getInventory();
+                inventory.clearContent();
+                if (!legacy) {
+                    inventory.setItem(0, journal());
+                }
+            });
+            server.runCommand("tp @p 8.5 64 14.5 180 2");
+            context.waitFor(client -> client.player.getBlockZ() == 14
+                    && (legacy ? client.player.getInventory().getItem(0).isEmpty()
+                    : client.player.getInventory().getItem(0).is(WalkingLoom.JOURNAL)));
+            context.waitTicks(5);
+        }
+    }
+
+    private static void build(ServerLevel level, boolean legacy) {
+        fill(level, new BlockPos(0, FEET - 1, -73), new BlockPos(16, FEET - 1, 16), Blocks.POLISHED_DEEPSLATE);
+        fill(level, new BlockPos(0, FEET + 6, -73), new BlockPos(16, FEET + 6, 16), Blocks.DEEPSLATE_TILES);
+        fill(level, new BlockPos(0, FEET, 16), new BlockPos(16, FEET + 5, 16), Blocks.POLISHED_ANDESITE);
+
+        for (Room room : ROOMS) {
+            buildRoom(level, room);
+        }
+        for (int wall : List.of(0, 16)) {
+            fill(level, new BlockPos(wall, FEET, -73), new BlockPos(wall, FEET + 5, -65), Blocks.POLISHED_BLACKSTONE_BRICKS);
+        }
+        fill(level, new BlockPos(0, FEET, -73), new BlockPos(16, FEET + 5, -73), Blocks.POLISHED_BLACKSTONE_BRICKS);
+        fill(level, new BlockPos(5, FEET - 1, -72), new BlockPos(11, FEET - 1, -66), Blocks.GOLD_BLOCK);
+        fill(level, new BlockPos(5, FEET + 6, -71), new BlockPos(11, FEET + 6, -66), Blocks.OCHRE_FROGLIGHT);
+        landingCrest(level);
+        sign(level, new BlockPos(8, FEET, -70), "KEEPER'S LANDING", "The last shuttle", "is home.");
+        level.setBlockAndUpdate(new BlockPos(8, FEET, 10), Blocks.WAXED_CHISELED_COPPER.defaultBlockState());
+        sign(level, new BlockPos(8, FEET + 1, 10), "THE LAST", "SHUTTLE", "Iona's workshop", legacy ? "5 escape rooms" : "Use your journal");
+        if (!legacy) {
+            barrel(level, new BlockPos(10, FEET, 12), journal());
+        }
+
+        markTrack(level, ROOMS.getFirst().start(), FIRST, Blocks.CYAN_CONCRETE, Blocks.YELLOW_TERRACOTTA);
+        sign(level, new BlockPos(5, FEET, 13), "Stand on cyan", "Right-click", "the lock", "Walk gold tiles");
+        for (Route.Cell cell : HIGH.positions()) {
+            if (cell.y() > 0) {
+                level.setBlockAndUpdate(at(ROOMS.get(1).start(), cell).below(), Blocks.PRISMARINE_BRICKS.defaultBlockState());
+            }
+        }
+        sign(level, new BlockPos(7, FEET, -3), "Read the banner", "Green: jump up", "Stand on cyan", "Click the lock");
+
+        level.setBlockAndUpdate(LOOM, Blocks.LOOM.defaultBlockState());
+        markTrack(level, RECORD_START, WEAVE, Blocks.GOLD_BLOCK, Blocks.ORANGE_CONCRETE);
+        sign(level, new BlockPos(9, FEET, -19), "Start on gold", "Use the shuttle", "Walk orange", "Use it again");
+        sign(level, new BlockPos(14, FEET, -22), "Shuttle in hand", "Banner: offhand", "Sneak + use", "the bench loom");
+        sign(level, new BlockPos(6, FEET, -19), "Sneak-place key", "on top of lock", "Stand on cyan", "Click the lock");
+        sign(level, new BlockPos(14, FEET, -18), "Wrong route?", "Sneak-use spool", "to clear it.");
+
+        display(level, REFERENCE_DISPLAY, REFERENCE, DyeColor.PURPLE, "REFERENCE", "1 move may differ");
+        display(level, REFERENCE_DISPLAY.west(3), MATCH, DyeColor.LIGHT_BLUE, "CANDIDATE A", "Read its route.");
+        display(level, REFERENCE_DISPLAY.east(3), REJECT, DyeColor.YELLOW, "CANDIDATE B", "Read its route.");
+        sign(level, new BlockPos(8, FEET, -36), "Compare routes", "Only one fits", "Shear red key", "Check the barrel");
+        sign(level, new BlockPos(6, FEET, -41), "Sneak-place key", "Stand on cyan", "Click the lock", "Walk key route");
+        if (!legacy) {
+            sign(level, new BlockPos(12, FEET + 1, -36), "TENSION LENS", "Use on the lock", "to read the key");
+        }
+
+        for (BlockPos socket : List.of(FIRST_SOCKET, SECOND_SOCKET)) {
+            level.setBlockAndUpdate(socket, Blocks.GOLD_BLOCK.defaultBlockState());
+        }
+        sign(level, new BlockPos(10, FEET, -52), "East-facing lock", "Read its banner", "Cap gold blocks", "Start on cyan");
+
+        resetPuzzles(level, legacy);
+    }
+
+    private static void landingCrest(ServerLevel level) {
+        List<String> rows = List.of(
+                "....G....",
+                "...GTG...",
+                "..GTTTG..",
+                ".GTWLWTG.",
+                "..GTTTG..",
+                "...GTG...",
+                "....G....");
+        for (int row = 0; row < rows.size(); row++) {
+            for (int column = 0; column < rows.get(row).length(); column++) {
+                Block block = switch (rows.get(row).charAt(column)) {
+                    case 'G' -> Blocks.WAXED_CHISELED_COPPER;
+                    case 'T' -> Blocks.WAXED_OXIDIZED_CUT_COPPER;
+                    case 'W' -> Blocks.WHITE_GLAZED_TERRACOTTA;
+                    case 'L' -> Blocks.VERDANT_FROGLIGHT;
+                    default -> Blocks.POLISHED_BLACKSTONE_BRICKS;
+                };
+                level.setBlockAndUpdate(new BlockPos(4 + column, FEET + 6 - row, -73), block.defaultBlockState());
+            }
+        }
+    }
+
+    private static void buildRoom(ServerLevel level, Room room) {
+        int north = room.exitZ;
+        int south = north + 15;
+        for (int wall : List.of(0, 16)) {
+            fill(level, new BlockPos(wall, FEET, north), new BlockPos(wall, FEET + 5, south), room.wall);
+            fill(level, new BlockPos(wall, FEET + 2, north), new BlockPos(wall, FEET + 2, south), room.trim);
+            for (int z = north + 2; z < south; z += 5) {
+                int column = wall == 0 ? 1 : 15;
+                fill(level, new BlockPos(column, FEET, z), new BlockPos(column, FEET + 5, z), room.wall);
+                level.setBlockAndUpdate(new BlockPos(column, FEET + 3, z), room.light.defaultBlockState());
+            }
+        }
+        fill(level, new BlockPos(1, FEET, north), new BlockPos(15, FEET + 5, north), room.wall);
+        fill(level, new BlockPos(6, FEET, north), new BlockPos(10, FEET + 3, north), room.trim);
+        for (int z = north + 3; z < south; z += 4) {
+            fill(level, new BlockPos(6, FEET + 6, z), new BlockPos(10, FEET + 6, z), room.light);
+        }
+        for (int z = north + 2; z < south; z += 2) {
+            for (int x : List.of(2, 14)) {
+                level.setBlockAndUpdate(new BlockPos(x, FEET - 1, z), room.trim.defaultBlockState());
+                level.setBlockAndUpdate(new BlockPos(x, FEET - 1, z + 1), room.wall.defaultBlockState());
+            }
+        }
+        fill(level, new BlockPos(1, FEET - 1, north + 1), new BlockPos(15, FEET - 1, north + 1), room.trim);
+
+        level.setBlockAndUpdate(new BlockPos(11, FEET, north + 13), room.trim.defaultBlockState());
+        sign(level, new BlockPos(11, FEET + 1, north + 13), "ROOM " + room.number, room.name);
+    }
+
+    private static void resetPuzzles(ServerLevel level, boolean legacy) {
+        for (Room room : ROOMS) {
+            if (legacy) {
+                level.setBlockAndUpdate(room.latch(), room.trim.defaultBlockState());
+                level.setBlockAndUpdate(room.indicator(), Blocks.REDSTONE_LAMP.defaultBlockState());
+            } else {
+                level.setBlockAndUpdate(room.latch(), WalkingLoom.SHUTTLE_SEAL.defaultBlockState());
+                ((ShuttleSealEntity) Objects.requireNonNull(level.getBlockEntity(room.latch()))).link(room.lock(), room.number);
+            }
+            Block doorBlock = legacy ? Blocks.IRON_DOOR : WalkingLoom.ROUTE_DOOR;
+            var door = doorBlock.defaultBlockState().setValue(DoorBlock.FACING, Direction.NORTH);
+            level.setBlockAndUpdate(room.door(), door);
+            level.setBlockAndUpdate(room.door().above(), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+            if (!legacy) {
+                ((RouteDoorEntity) Objects.requireNonNull(level.getBlockEntity(room.door()))).link(room.lock(), true);
+            }
+        }
+        setupLock(level, ROOMS.get(0), FIRST, DyeColor.ORANGE, null);
+        setupLock(level, ROOMS.get(1), HIGH, DyeColor.CYAN, null);
+        setupLock(level, ROOMS.get(2), null, DyeColor.ORANGE, legacy ? null : WEAVE);
+        setupLock(level, ROOMS.get(3), REJECT, DyeColor.RED, legacy ? null : REFERENCE);
+        setupLock(level, ROOMS.get(4), EAST, DyeColor.BLUE, legacy ? null : EAST_REFERENCE);
+
+        for (BlockPos socket : List.of(FIRST_SOCKET, SECOND_SOCKET)) {
+            level.setBlockAndUpdate(socket.above(), Blocks.AIR.defaultBlockState());
+        }
+        barrel(level, WEAVE_BARREL, new ItemStack(legacy ? WalkingLoom.SPOOL : WalkingLoom.WORKSHOP_SPOOL),
+                new ItemStack(Items.ORANGE_BANNER, 8), shears(level, legacy));
+        barrel(level, MATCH_BARREL, shears(level, legacy), key(level, MATCH, DyeColor.LIGHT_BLUE, "Candidate A", legacy),
+                key(level, REJECT, DyeColor.YELLOW, "Candidate B", legacy), legacy ? ItemStack.EMPTY : new ItemStack(WalkingLoom.LENS));
+
+        ItemStack caps = new ItemStack(Items.SMOOTH_SANDSTONE, 2);
+        caps.set(DataComponents.CAN_PLACE_ON, predicate(level, Blocks.GOLD_BLOCK));
+        caps.set(DataComponents.CUSTOM_NAME, Component.literal("Stone caps · gold sockets"));
+        ItemStack chisel = new ItemStack(Items.IRON_PICKAXE);
+        chisel.set(DataComponents.CAN_BREAK, predicate(level, Blocks.SMOOTH_SANDSTONE));
+        chisel.set(DataComponents.CUSTOM_NAME, Component.literal("Cap chisel"));
+        barrel(level, EAST_BARREL, caps, chisel);
+    }
+
+    private static void setupLock(ServerLevel level, Room room, Route route, DyeColor dye, Route reference) {
+        Block lock = reference == null ? WalkingLoom.LOCK : WalkingLoom.BOUND_LOCK;
+        level.setBlockAndUpdate(room.start().below(), Blocks.CYAN_CONCRETE.defaultBlockState());
+        level.setBlockAndUpdate(room.lock(), lock.defaultBlockState().setValue(RouteLockBlock.FACING, room.facing));
+        if (reference != null) {
+            ((RouteLockEntity) Objects.requireNonNull(level.getBlockEntity(room.lock()))).bind(reference);
+        }
+        if (route == null) {
+            level.setBlockAndUpdate(room.lock().above(), Blocks.AIR.defaultBlockState());
+        } else {
+            banner(level, room.lock().above(), route, dye, room.facing);
+        }
+    }
+
+    private static ItemStack key(ServerLevel level, Route route, DyeColor dye, String name, boolean legacy) {
+        ItemStack stack = new ItemStack(WalkingLoom.BANNER_ITEM);
+        stack.set(DataComponents.BASE_COLOR, dye);
+        stack.set(WalkingLoom.ROUTE, route);
+        stack.set(DataComponents.CAN_PLACE_ON, predicate(level, legacy ? WalkingLoom.LOCK : WalkingLoom.BOUND_LOCK));
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+        return stack;
+    }
+
+    private static ItemStack shears(ServerLevel level, boolean legacy) {
+        ItemStack shears = new ItemStack(legacy ? Items.SHEARS : WalkingLoom.SHEARS);
+        shears.set(DataComponents.CAN_BREAK, new AdventureModePredicate(List.of(BlockPredicate.Builder.block()
+                .of(level.registryAccess().lookupOrThrow(Registries.BLOCK), WalkingLoom.BANNER)
+                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(RouteBannerBlock.FACING, Direction.NORTH))
+                .build())));
+        return shears;
+    }
+
+    static ItemStack journal() {
+        ItemStack journal = new ItemStack(WalkingLoom.JOURNAL);
+        journal.set(WalkingLoom.JOURNAL_SEALS, ROOMS.stream().map(Room::latch).toList());
+        return journal;
+    }
+
+    private static AdventureModePredicate predicate(ServerLevel level, Block block) {
+        return new AdventureModePredicate(List.of(BlockPredicate.Builder.block()
+                .of(level.registryAccess().lookupOrThrow(Registries.BLOCK), block).build()));
+    }
+
+    private static void banner(ServerLevel level, BlockPos pos, Route route, DyeColor color, Direction facing) {
+        var state = WalkingLoom.BANNER.defaultBlockState().setValue(RouteBannerBlock.FACING, facing);
+        level.setBlockAndUpdate(pos, state);
+        var banner = Objects.requireNonNull(level.getBlockEntity(pos));
+        ItemStack item = new ItemStack(WalkingLoom.BANNER_ITEM);
+        item.set(WalkingLoom.ROUTE, route);
+        item.set(DataComponents.BASE_COLOR, color);
+        banner.applyComponentsFromItemStack(item);
+        banner.setChanged();
+        level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
+    }
+
+    private static void display(ServerLevel level, BlockPos pos, Route route, DyeColor color, String title, String hint) {
+        level.setBlockAndUpdate(pos, Blocks.AMETHYST_BLOCK.defaultBlockState());
+        banner(level, pos.above(), route, color, Direction.SOUTH);
+        sign(level, pos.south(), title, hint);
+    }
+
+    private static void markTrack(ServerLevel level, BlockPos start, Route route, Block origin, Block track) {
+        level.setBlockAndUpdate(start.below(), origin.defaultBlockState());
+        for (Route.Cell position : route.positions()) {
+            level.setBlockAndUpdate(at(start, position).below(), track.defaultBlockState());
+        }
+    }
+
+    private static void barrel(ServerLevel level, BlockPos pos, ItemStack... supplies) {
+        level.setBlockAndUpdate(pos, Blocks.BARREL.defaultBlockState());
+        var barrel = (BarrelBlockEntity) Objects.requireNonNull(level.getBlockEntity(pos));
+        barrel.clearContent();
+        for (int i = 0; i < supplies.length; i++) {
+            barrel.setItem(i, supplies[i]);
+        }
+        barrel.setChanged();
+    }
+
+    private static void sign(ServerLevel level, BlockPos pos, String... lines) {
+        level.setBlockAndUpdate(pos, Blocks.SPRUCE_SIGN.defaultBlockState());
+        var sign = (SignBlockEntity) Objects.requireNonNull(level.getBlockEntity(pos));
+        sign.updateText(text -> {
+            for (int i = 0; i < lines.length; i++) {
+                text = text.setMessage(i, Component.literal(lines[i]));
+            }
+            return text.setColor(DyeColor.WHITE).setHasGlowingText(true);
+        }, true);
+        sign.setWaxed(true);
+    }
+
+    private static void fill(ServerLevel level, BlockPos first, BlockPos last, Block block) {
+        var state = block.defaultBlockState();
+        for (BlockPos pos : BlockPos.betweenClosed(first, last)) {
+            level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+    }
+
+    static BlockPos at(BlockPos origin, Route.Cell cell) {
+        return origin.offset(cell.x(), cell.y(), cell.z());
+    }
+
+    private static Route route(Route.Cell... positions) {
+        return Route.of(List.of(positions));
+    }
+
+    private static Route.Cell step(int x, int z) {
+        return new Route.Cell(x, 0, z);
+    }
+
+    private static void writeProgression(Path pack, boolean legacy) {
+        try {
+            write(pack.resolve("pack.mcmeta"),
+                    "{\"pack\":{\"description\":\"The Last Shuttle adventure tools\",\"min_format\":[94,1],\"max_format\":[94,1]}}");
+            write(pack.resolve("data/minecraft/tags/function/tick.json"),
+                    "{\"values\":[\"walking_loom_escape:tick\"]}");
+            var tick = new ArrayList<String>();
+            if (legacy) {
+                addLegacyGateFunctions(pack, tick);
+            }
+            tick.add("execute as @a[x=1,y=63,z=-47,dx=14,dy=7,dz=30] if items entity @s weapon.mainhand walkingloom:route_banner"
+                    + " unless items entity @s weapon.mainhand walkingloom:route_banner[minecraft:can_place_on]"
+                    + " run item modify entity @s weapon.mainhand " + PACK + ":place_key");
+            tick.add("execute as @a[x=1,y=63,z=-63,dx=14,dy=7,dz=14] if items entity @s weapon.mainhand minecraft:smooth_sandstone"
+                    + " unless items entity @s weapon.mainhand minecraft:smooth_sandstone[minecraft:can_place_on]"
+                    + " run item modify entity @s weapon.mainhand " + PACK + ":place_cap");
+            write(pack.resolve("data/" + PACK + "/function/tick.mcfunction"), String.join("\n", tick));
+            write(pack.resolve("data/" + PACK + "/item_modifier/place_key.json"), """
+                    {"function":"minecraft:set_components","components":{"minecraft:can_place_on":{
+                      "blocks":"walkingloom:bound_route_lock"}}}
+                    """.replace("walkingloom:bound_route_lock", legacy ? "walkingloom:route_lock" : "walkingloom:bound_route_lock"));
+            write(pack.resolve("data/" + PACK + "/item_modifier/place_cap.json"), """
+                    {"function":"minecraft:set_components","components":{"minecraft:can_place_on":{
+                      "blocks":"minecraft:gold_block"}}}
+                    """);
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
+        }
+    }
+
+    private static void addLegacyGateFunctions(Path pack, List<String> tick) throws IOException {
+        for (Room room : ROOMS) {
+            Route required = switch (room.number) {
+                case 3 -> WEAVE;
+                case 4 -> MATCH;
+                case 5 -> EAST;
+                default -> null;
+            };
+            String checkBanner = "";
+            if (required != null) {
+                String bannerPos = coordinates(room.lock().above());
+                String cells = required.positions().stream().map(cell -> "{x:" + cell.x() + ",y:"
+                        + cell.y() + ",z:" + cell.z() + "}").collect(java.util.stream.Collectors.joining(","));
+                checkBanner = " if data block " + bannerPos + " {route:[" + cells + "]}"
+                        + " unless data block " + bannerPos + " route[" + required.size() + "]";
+            }
+            String function = "room_" + room.number;
+            tick.add("execute if block " + coordinates(room.lock()) + " walkingloom:route_lock[powered=true]"
+                    + checkBanner + " unless block " + coordinates(room.latch()) + " minecraft:redstone_block"
+                    + " run function " + PACK + ":" + function);
+            write(pack.resolve("data/" + PACK + "/function/" + function + ".mcfunction"),
+                    "setblock " + coordinates(room.latch()) + " minecraft:redstone_block\n"
+                            + "setblock " + coordinates(room.indicator()) + " minecraft:verdant_froglight");
+        }
+    }
+
+    private static String coordinates(BlockPos pos) {
+        return pos.getX() + " " + pos.getY() + " " + pos.getZ();
+    }
+
+    private static void write(Path file, String text) throws IOException {
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, text + "\n");
+    }
+
+    record Room(int number, String name, int exitZ, int lockX, Direction facing, Block wall, Block trim, Block light) {
+        BlockPos lock() {
+            return new BlockPos(lockX, FEET, exitZ + 11);
+        }
+
+        BlockPos start() {
+            return lock().relative(facing);
+        }
+
+        BlockPos door() {
+            return new BlockPos(8, FEET, exitZ);
+        }
+
+        BlockPos latch() {
+            return door().west();
+        }
+
+        BlockPos indicator() {
+            return door().east(2).south().above(2);
+        }
+    }
+}

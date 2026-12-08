@@ -1,0 +1,112 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version '1.14.10'
+}
+
+group = 'dev.walkingloom'
+version = '1.4.0'
+
+def isolatedClientTest = providers.gradleProperty('isolatedClientTest').isPresent()
+def createLockTestWorld = providers.gradleProperty('createLockTestWorld').isPresent()
+def legacyEscapeRooms = providers.gradleProperty('legacyEscapeRooms').isPresent()
+def createEscapeRooms = legacyEscapeRooms || providers.gradleProperty('createEscapeRooms').isPresent()
+def escapeRoomRunDir = providers.gradleProperty('escapeRoomRunDir').getOrElse('run/escapeRooms')
+
+loom {
+    splitEnvironmentSourceSets()
+    mods {
+        walkingloom {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+    runs {
+        puzzleClient {
+            inherit client
+            runDir 'build/run/clientGameTest'
+            programArgs '--quickPlaySingleplayer', 'New World'
+        }
+        lockTestWorld {
+            inherit client
+            runDir 'run/lockTestWorld'
+            programArgs '--quickPlaySingleplayer', 'Walking Loom Lock Test'
+        }
+        escapeRooms {
+            inherit client
+            runDir escapeRoomRunDir
+            programArgs '--quickPlaySingleplayer', 'The Last Shuttle - Walking Loom'
+        }
+    }
+}
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.11'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.20.1'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.141.7+1.21.11'
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+}
+
+processResources {
+    inputs.property 'version', version
+    filesMatching('fabric.mod.json') {
+        expand version: version
+    }
+}
+
+test {
+    useJUnitPlatform()
+}
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'walkingloom_test'
+        clearRunDirectory = false
+    }
+}
+
+if (providers.gradleProperty('upgradeLockTestMaps').isPresent()) {
+    loom.runs.named('lockTestWorld') {
+        source sourceSets.gametest
+        vmArg '-Dwalkingloom.test.upgradeLockTestMaps=true'
+    }
+}
+
+if (createEscapeRooms) {
+    loom.runs.named('clientGameTest') {
+        runDir escapeRoomRunDir
+    }
+} else if (createLockTestWorld) {
+    loom.runs.named('clientGameTest') {
+        runDir 'run/lockTestWorld'
+    }
+} else if (isolatedClientTest) {
+    loom.runs.named('clientGameTest') {
+        runDir 'build/run/isolatedClientGameTest'
+    }
+}
+
+tasks.named('runClientGameTest') {
+    systemProperty 'fabric.client.gametest.disableNetworkSynchronizer', 'true'
+    if (createLockTestWorld) {
+        systemProperty 'walkingloom.test.createLockTestWorld', 'true'
+    }
+    if (createEscapeRooms) {
+        systemProperty 'walkingloom.test.createEscapeRooms', 'true'
+        systemProperty 'walkingloom.test.legacyEscapeRooms', legacyEscapeRooms.toString()
+    }
+    if (providers.gradleProperty('watchLoom').isPresent()) {
+        systemProperty 'walkingloom.test.watch', 'true'
+    }
+}

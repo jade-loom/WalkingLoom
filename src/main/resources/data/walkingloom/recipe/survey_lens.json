@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:spyglass",
+    "minecraft:copper_ingot"
+  ],
+  "result": {
+    "id": "walkingloom:survey_lens"
+  }
+}

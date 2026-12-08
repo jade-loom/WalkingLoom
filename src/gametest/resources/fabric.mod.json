@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "walkingloom_test",
+  "version": "1.0.0",
+  "name": "The Walking Loom Tests",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.walkingloom.LockTestMapUpgrade"],
+    "fabric-gametest": ["dev.walkingloom.LoomGameTest"],
+    "fabric-client-gametest": ["dev.walkingloom.LoomClientTest"]
+  },
+  "depends": { "walkingloom": "*" }
+}

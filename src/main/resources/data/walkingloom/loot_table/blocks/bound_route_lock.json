@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "walkingloom:bound_route_lock",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "source": "block_entity",
+              "include": [
+                "walkingloom:route"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "walkingloom:blocks/bound_route_lock"
+}

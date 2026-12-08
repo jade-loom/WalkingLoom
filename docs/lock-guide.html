@@ -1,0 +1,209 @@
+<section id="walking-loom-lock-guide" aria-label="Walking Loom lock guide">
+  <style>
+    #walking-loom-lock-guide {
+      --unit: var(--font-size-base, 14px);
+      --start: var(--blue);
+      --standard: var(--orange);
+      --bound: var(--purple);
+      --pass: var(--green);
+      --fail: var(--red);
+      color: var(--foreground);
+      display: grid;
+      gap: var(--unit);
+    }
+    #walking-loom-lock-guide .lock-comparison {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: calc(var(--unit) * 2);
+    }
+    #walking-loom-lock-guide .lock-panel,
+    #walking-loom-lock-guide .lock-heading,
+    #walking-loom-lock-guide .match-list {
+      display: grid;
+      gap: calc(var(--unit) * .5);
+      align-content: start;
+    }
+    #walking-loom-lock-guide h2,
+    #walking-loom-lock-guide h3,
+    #walking-loom-lock-guide p,
+    #walking-loom-lock-guide dl,
+    #walking-loom-lock-guide dd {
+      margin: 0;
+    }
+    #walking-loom-lock-guide .secondary {
+      color: var(--muted-foreground);
+    }
+    #walking-loom-lock-guide .route-diagram {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: none;
+    }
+    #walking-loom-lock-guide .route-diagram .grid,
+    #walking-loom-lock-guide .route-diagram .path {
+      fill: none;
+      vector-effect: non-scaling-stroke;
+    }
+    #walking-loom-lock-guide .grid {
+      stroke: var(--border);
+      stroke-width: 1;
+    }
+    #walking-loom-lock-guide .path {
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    #walking-loom-lock-guide .standard-path { stroke: var(--standard); }
+    #walking-loom-lock-guide .bound-path { stroke: var(--bound); }
+    #walking-loom-lock-guide .pass-path { stroke: var(--pass); }
+    #walking-loom-lock-guide .fail-path { stroke: var(--fail); }
+    #walking-loom-lock-guide .dashed { stroke-dasharray: 4 5; }
+    #walking-loom-lock-guide .map-text { fill: var(--muted-foreground); }
+    #walking-loom-lock-guide .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: calc(var(--unit) * .75);
+      align-items: center;
+    }
+    #walking-loom-lock-guide .legend span {
+      display: inline-flex;
+      gap: calc(var(--unit) * .35);
+      align-items: center;
+    }
+    #walking-loom-lock-guide .swatch {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: var(--mark, var(--foreground));
+    }
+    #walking-loom-lock-guide .start-swatch {
+      --mark: var(--start);
+      transform: rotate(45deg);
+    }
+    #walking-loom-lock-guide .match-row {
+      display: grid;
+      grid-template-columns: minmax(78px, .75fr) minmax(94px, 1fr) auto;
+      align-items: center;
+      gap: calc(var(--unit) * .5);
+    }
+    #walking-loom-lock-guide .match-key {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--unit) * .35);
+    }
+    #walking-loom-lock-guide .move-sequence {
+      white-space: nowrap;
+      font-family: ui-monospace, monospace;
+    }
+    #walking-loom-lock-guide .lock-rules {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: calc(var(--unit) * .75) calc(var(--unit) * 2);
+    }
+    #walking-loom-lock-guide dt {
+      font-weight: 500;
+    }
+    #walking-loom-lock-guide dd {
+      color: var(--muted-foreground);
+    }
+    @media (max-width: 590px) {
+      #walking-loom-lock-guide .lock-comparison,
+      #walking-loom-lock-guide .lock-rules {
+        grid-template-columns: minmax(0, 1fr);
+        gap: calc(var(--unit) * 1.25);
+      }
+    }
+  </style>
+
+  <h2>How the Walking Loom locks work</h2>
+  <div class="lock-comparison">
+    <section class="lock-panel" aria-label="Regular Route Lock example">
+      <div class="lock-heading">
+        <h3>Route Lock</h3>
+        <p class="secondary">Any woven Route Banner supplies the route.</p>
+      </div>
+      <svg class="route-diagram" viewBox="0 0 300 152" role="img" aria-labelledby="wl-standard-title wl-standard-desc">
+        <title id="wl-standard-title">Five-move regular lock route</title>
+        <desc id="wl-standard-desc">From the cyan start, walk east twice, climb one block north, walk north on the ledge, then walk west.</desc>
+        <path class="grid" d="M35 16H275M35 48H275M35 80H275M35 112H275M35 144H275M35 16V144M83 16V144M131 16V144M179 16V144M227 16V144M275 16V144"/>
+        <rect x="51" y="120" width="16" height="16" rx="2" fill="var(--background)" stroke="var(--muted-foreground)"/>
+        <text class="map-text" x="75" y="133">Lock</text>
+        <path class="path standard-path" d="M59 96H155V32H107"/>
+        <path class="path pass-path" d="M155 96V64"/>
+        <circle cx="107" cy="96" r="3" fill="var(--standard)"/>
+        <circle cx="155" cy="96" r="3" fill="var(--pass)"/>
+        <circle cx="155" cy="64" r="3" fill="var(--pass)"/>
+        <circle cx="155" cy="32" r="3" fill="var(--standard)"/>
+        <path d="M59 89l7 7-7 7-7-7Z" fill="var(--start)"/>
+        <rect x="101" y="26" width="12" height="12" fill="var(--standard)"/>
+        <text class="map-text" x="171" y="79">+1 block</text>
+        <text class="map-text" x="247" y="33">N ↑</text>
+      </svg>
+      <div class="legend text-small">
+        <span><i class="swatch start-swatch" aria-hidden="true"></i> Start</span>
+        <span><i class="swatch" style="--mark:var(--pass)" aria-hidden="true"></i> Climb</span>
+        <span><i class="swatch" style="--mark:var(--standard)" aria-hidden="true"></i> Finish</span>
+      </div>
+      <p>Right-click the lock from the cyan tile, then walk the banner’s path.</p>
+    </section>
+
+    <section class="lock-panel" aria-label="Bound Route Lock example">
+      <div class="lock-heading">
+        <h3>Bound Route Lock</h3>
+        <p class="secondary">A placed banner needs at least an 80% match.</p>
+      </div>
+      <svg class="route-diagram" viewBox="0 0 300 152" role="img" aria-labelledby="wl-bound-title wl-bound-desc">
+        <title id="wl-bound-title">Three banners compared at a Bound Route Lock</title>
+        <desc id="wl-bound-desc">The reference turns west at the last move. The lime route changes only the final move to east and opens the lock. The red route turns east a move earlier and stays shut.</desc>
+        <path class="grid" d="M35 16H275M35 48H275M35 80H275M35 112H275M35 144H275M35 16V144M83 16V144M131 16V144M179 16V144M227 16V144M275 16V144"/>
+        <rect x="51" y="120" width="16" height="16" rx="2" fill="var(--background)" stroke="var(--bound)"/>
+        <text class="map-text" x="75" y="133">Bound lock</text>
+        <path class="path bound-path" d="M59 96H155V32"/>
+        <path class="path bound-path dashed" d="M155 32H107"/>
+        <path class="path pass-path" d="M155 32H203"/>
+        <path class="path fail-path dashed" d="M155 64H251"/>
+        <path d="M59 89l7 7-7 7-7-7Z" fill="var(--start)"/>
+        <rect x="101" y="26" width="12" height="12" fill="var(--bound)"/>
+        <rect x="197" y="26" width="12" height="12" fill="var(--pass)"/>
+        <path d="M246 59l10 10m0-10-10 10" fill="none" stroke="var(--fail)" stroke-width="2"/>
+        <text class="map-text" x="247" y="33">N ↑</text>
+      </svg>
+      <div class="match-list text-small" aria-label="Example routes and their scores">
+        <div class="match-row">
+          <span class="match-key"><i class="swatch" style="--mark:var(--bound)" aria-hidden="true"></i> Purple</span>
+          <span class="move-sequence" aria-label="East, east, north, north, west">→ → ↑ ↑ ←</span>
+          <span>100% reference</span>
+        </div>
+        <div class="match-row">
+          <span class="match-key"><i class="swatch" style="--mark:var(--pass)" aria-hidden="true"></i> Lime</span>
+          <span class="move-sequence" aria-label="East, east, north, north, east">→ → ↑ ↑ →</span>
+          <span>80% opens</span>
+        </div>
+        <div class="match-row">
+          <span class="match-key"><i class="swatch" style="--mark:var(--fail)" aria-hidden="true"></i> Red</span>
+          <span class="move-sequence" aria-label="East, east, north, east, east">→ → ↑ → →</span>
+          <span>60% stays shut</span>
+        </div>
+      </div>
+    </section>
+  </div>
+  <hr>
+  <dl class="lock-rules">
+    <div>
+      <dt>What the lock remembers</dt>
+      <dd>Sneak-right-click with empty hands to pair the banner above it. This saves the reference route.</dd>
+    </div>
+    <div>
+      <dt>What can differ</dt>
+      <dd>Direction, height, added steps, and missing steps each count as changes. One change out of five meets 80%.</dd>
+    </div>
+    <div>
+      <dt>What you walk</dt>
+      <dd>For an accepted banner, follow that banner’s steps exactly from the cyan start.</dd>
+    </div>
+    <div>
+      <dt>How long it powers</dt>
+      <dd>10 game ticks per recorded move. Both five-move examples give 2.5 seconds of redstone.</dd>
+    </div>
+  </dl>
+</section>

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "walkingloom:block/shuttle_seal"
+    },
+    "lit=true": {
+      "model": "walkingloom:block/shuttle_seal_lit"
+    }
+  }
+}

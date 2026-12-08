@@ -1,0 +1,182 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "minecraft:base_color",
+    "cases": [
+      {
+        "when": "orange",
+        "model": {
+          "type": "minecraft:special",
+          "base": "minecraft:item/template_banner",
+          "model": {
+            "type": "minecraft:banner",
+            "color": "orange"
+          }
+        }
+      },
+      {
+        "when": "magenta",
+        "model": {
+          "type": "minecraft:special",
+          "base": "minecraft:item/template_banner",
+          "model": {
+            "type": "minecraft:banner",
+            "color": "magenta"
+          }
+        }
+      },
+      {
+        "when": "light_blue",
+        "model": {
+          "type": "minecraft:special",
+          "base": "minecraft:item/template_banner",
+          "model": {
+            "type": "minecraft:banner",
+            "color": "light_blue"
+          }
+        }
+      },
+      {
+        "when": "yellow",
+        "model": {
+          "type": "minecraft:special",
+          "base": "minecraft:item/template_banner",
+          "model": {
+            "type": "minecraft:banner",
+            "color": "yellow"
+          }
+        }
+      },
+      {
+        "when": "lime",
+        "model": {
+          "type": "minecraft:special",
+          "base": "minecraft:item/template_banner",
+          "model": {
+            "type": "minecraft:banner",
+            "color": "lime"
+          }
+        }
+      },
+      {
+        "when": "pink",
+        "model": {
+          "type": "minecraft:special",
+          "base": "minecraft:item/template_banner",
+          "model": {
+            "type": "minecraft:banner",
+            "color": "pink"
+          }
+        }
+      },
+      {
+        "when": "gray",
+        "model": {
+          "type": "minecraft:special",
+          "base": "minecraft:item/template_banner",
+          "model": {
+            "type": "minecraft:banner",
+            "color": "gray"
+          }
+        }
+      },
+      {
+        "when": "light_gray",
+        "model": {
+          "type": "minecraft:special",
+          "base": "minecraft:item/template_banner",
+          "model": {
+            "type": "minecraft:banner",
+            "color": "light_gray"
+          }
+        }
+      },
+      {
+        "when": "cyan",
+        "model": {
+          "type": "minecraft:special",
+          "base": "minecraft:item/template_banner",
+          "model": {
+            "type": "minecraft:banner",
+            "color": "cyan"
+          }
+        }
+      },
+      {
+        "when": "purple",
+        "model": {
+          "type": "minecraft:special",
+          "base": "minecraft:item/template_banner",
+          "model": {
+            "type": "minecraft:banner",
+            "color": "purple"
+          }
+        }
+      },
+      {
+        "when": "blue",
+        "model": {
+          "type": "minecraft:special",
+          "base": "minecraft:item/template_banner",
+          "model": {
+            "type": "minecraft:banner",
+            "color": "blue"
+          }
+        }
+      },
+      {
+        "when": "brown",
+        "model": {
+          "type": "minecraft:special",
+          "base": "minecraft:item/template_banner",
+          "model": {
+            "type": "minecraft:banner",
+            "color": "brown"
+          }
+        }
+      },
+      {
+        "when": "green",
+        "model": {
+          "type": "minecraft:special",
+          "base": "minecraft:item/template_banner",
+          "model": {
+            "type": "minecraft:banner",
+            "color": "green"
+          }
+        }
+      },
+      {
+        "when": "red",
+        "model": {
+          "type": "minecraft:special",
+          "base": "minecraft:item/template_banner",
+          "model": {
+            "type": "minecraft:banner",
+            "color": "red"
+          }
+        }
+      },
+      {
+        "when": "black",
+        "model": {
+          "type": "minecraft:special",
+          "base": "minecraft:item/template_banner",
+          "model": {
+            "type": "minecraft:banner",
+            "color": "black"
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:special",
+      "base": "minecraft:item/template_banner",
+      "model": {
+        "type": "minecraft:banner",
+        "color": "white"
+      }
+    }
+  }
+}

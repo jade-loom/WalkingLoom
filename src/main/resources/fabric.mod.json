@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "walkingloom",
+  "version": "${version}",
+  "name": "The Walking Loom",
+  "description": "Walk a route, weave a key, and open a redstone lock.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.walkingloom.WalkingLoom"],
+    "client": ["dev.walkingloom.client.WalkingLoomClient"]
+  },
+  "mixins": ["walkingloom.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": ">=0.141.7+1.21.11"
+  }
+}

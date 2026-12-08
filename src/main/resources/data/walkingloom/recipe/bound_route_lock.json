@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    "walkingloom:route_lock",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "walkingloom:bound_route_lock",
+    "count": 1
+  }
+}

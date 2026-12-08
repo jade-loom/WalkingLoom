@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.walkingloom.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["PlayerTeleportMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

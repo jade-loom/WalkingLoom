@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_spyglass": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:spyglass"}]}
+    },
+    "has_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {"recipe": "walkingloom:survey_lens"}
+    }
+  },
+  "requirements": [["has_spyglass", "has_recipe"]],
+  "rewards": {"recipes": ["walkingloom:survey_lens"]}
+}

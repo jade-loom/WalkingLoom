@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "walkingloom:route_lock",
+    "walkingloom:bound_route_lock",
+    "walkingloom:shuttle_seal",
+    "walkingloom:route_door"
+  ]
+}
