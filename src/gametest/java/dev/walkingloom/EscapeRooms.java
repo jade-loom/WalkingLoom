@@ -75,6 +75,9 @@ final class EscapeRooms {
             settings.setAllowCommands(false);
         }).create()) {
             var server = world.getServer();
+            BlockPos start = legacy ? new BlockPos(8, FEET, 14) : FirstRoomWorkshop.SPAWN;
+            String returnToStart = "tp @p " + (start.getX() + 0.5) + " " + start.getY()
+                    + " " + (start.getZ() + 0.5) + " 180 2";
             context.getInput().resizeWindow(1280, 720);
             writeProgression(world.getWorldSave().getSaveDirectory().resolve("datapacks").resolve(PACK), legacy);
             server.runOnServer(game -> {
@@ -88,10 +91,10 @@ final class EscapeRooms {
             server.runCommand("difficulty peaceful");
             server.runCommand("defaultgamemode adventure");
             server.runCommand("gamemode adventure @p");
-            server.runCommand("setworldspawn 8 64 14");
-            server.runCommand("spawnpoint @p 8 64 14");
-            server.runCommand("tp @p 8.5 64 14.5 180 2");
-            context.waitFor(client -> client.player.getBlockY() == FEET && client.player.getBlockZ() == 14);
+            server.runCommand("setworldspawn " + coordinates(start));
+            server.runCommand("spawnpoint @p " + coordinates(start));
+            server.runCommand(returnToStart);
+            context.waitFor(client -> client.player.blockPosition().equals(start));
             context.waitTicks(20);
             if (!server.computeOnServer(game -> game.getFunctions().get(Identifier.parse(PACK + ":tick")).isPresent())) {
                 throw new IllegalStateException("The workshop supply pack did not load");
@@ -107,14 +110,17 @@ final class EscapeRooms {
                     }
                 }
                 resetPuzzles(game.overworld(), legacy);
+                if (!legacy) {
+                    FirstRoomWorkshop.reset(game.overworld());
+                }
                 var inventory = game.getPlayerList().getPlayers().getFirst().getInventory();
                 inventory.clearContent();
                 if (!legacy) {
                     inventory.setItem(0, journal());
                 }
             });
-            server.runCommand("tp @p 8.5 64 14.5 180 2");
-            context.waitFor(client -> client.player.getBlockZ() == 14
+            server.runCommand(returnToStart);
+            context.waitFor(client -> client.player.blockPosition().equals(start)
                     && (legacy ? client.player.getInventory().getItem(0).isEmpty()
                     : client.player.getInventory().getItem(0).is(WalkingLoom.JOURNAL)));
             context.waitTicks(5);
@@ -174,6 +180,9 @@ final class EscapeRooms {
         sign(level, new BlockPos(10, FEET, -52), "East-facing lock", "Read its banner", "Cap gold blocks", "Start on cyan");
 
         resetPuzzles(level, legacy);
+        if (!legacy) {
+            FirstRoomWorkshop.build(level);
+        }
     }
 
     private static void landingCrest(ServerLevel level) {
@@ -259,13 +268,17 @@ final class EscapeRooms {
         barrel(level, MATCH_BARREL, shears(level, legacy), key(level, MATCH, DyeColor.LIGHT_BLUE, "Candidate A", legacy),
                 key(level, REJECT, DyeColor.YELLOW, "Candidate B", legacy), legacy ? ItemStack.EMPTY : new ItemStack(WalkingLoom.LENS));
 
+        barrel(level, EAST_BARREL, repairSupplies(level));
+    }
+
+    static ItemStack[] repairSupplies(ServerLevel level) {
         ItemStack caps = new ItemStack(Items.SMOOTH_SANDSTONE, 2);
         caps.set(DataComponents.CAN_PLACE_ON, predicate(level, Blocks.GOLD_BLOCK));
         caps.set(DataComponents.CUSTOM_NAME, Component.literal("Stone caps · gold sockets"));
         ItemStack chisel = new ItemStack(Items.IRON_PICKAXE);
         chisel.set(DataComponents.CAN_BREAK, predicate(level, Blocks.SMOOTH_SANDSTONE));
         chisel.set(DataComponents.CUSTOM_NAME, Component.literal("Cap chisel"));
-        barrel(level, EAST_BARREL, caps, chisel);
+        return new ItemStack[]{caps, chisel};
     }
 
     private static void setupLock(ServerLevel level, Room room, Route route, DyeColor dye, Route reference) {
@@ -282,7 +295,7 @@ final class EscapeRooms {
         }
     }
 
-    private static ItemStack key(ServerLevel level, Route route, DyeColor dye, String name, boolean legacy) {
+    static ItemStack key(ServerLevel level, Route route, DyeColor dye, String name, boolean legacy) {
         ItemStack stack = new ItemStack(WalkingLoom.BANNER_ITEM);
         stack.set(DataComponents.BASE_COLOR, dye);
         stack.set(WalkingLoom.ROUTE, route);
@@ -291,7 +304,7 @@ final class EscapeRooms {
         return stack;
     }
 
-    private static ItemStack shears(ServerLevel level, boolean legacy) {
+    static ItemStack shears(ServerLevel level, boolean legacy) {
         ItemStack shears = new ItemStack(legacy ? Items.SHEARS : WalkingLoom.SHEARS);
         shears.set(DataComponents.CAN_BREAK, new AdventureModePredicate(List.of(BlockPredicate.Builder.block()
                 .of(level.registryAccess().lookupOrThrow(Registries.BLOCK), WalkingLoom.BANNER)
@@ -311,7 +324,7 @@ final class EscapeRooms {
                 .of(level.registryAccess().lookupOrThrow(Registries.BLOCK), block).build()));
     }
 
-    private static void banner(ServerLevel level, BlockPos pos, Route route, DyeColor color, Direction facing) {
+    static void banner(ServerLevel level, BlockPos pos, Route route, DyeColor color, Direction facing) {
         var state = WalkingLoom.BANNER.defaultBlockState().setValue(RouteBannerBlock.FACING, facing);
         level.setBlockAndUpdate(pos, state);
         var banner = Objects.requireNonNull(level.getBlockEntity(pos));
@@ -329,14 +342,14 @@ final class EscapeRooms {
         sign(level, pos.south(), title, hint);
     }
 
-    private static void markTrack(ServerLevel level, BlockPos start, Route route, Block origin, Block track) {
+    static void markTrack(ServerLevel level, BlockPos start, Route route, Block origin, Block track) {
         level.setBlockAndUpdate(start.below(), origin.defaultBlockState());
         for (Route.Cell position : route.positions()) {
             level.setBlockAndUpdate(at(start, position).below(), track.defaultBlockState());
         }
     }
 
-    private static void barrel(ServerLevel level, BlockPos pos, ItemStack... supplies) {
+    static void barrel(ServerLevel level, BlockPos pos, ItemStack... supplies) {
         level.setBlockAndUpdate(pos, Blocks.BARREL.defaultBlockState());
         var barrel = (BarrelBlockEntity) Objects.requireNonNull(level.getBlockEntity(pos));
         barrel.clearContent();
@@ -346,7 +359,7 @@ final class EscapeRooms {
         barrel.setChanged();
     }
 
-    private static void sign(ServerLevel level, BlockPos pos, String... lines) {
+    static void sign(ServerLevel level, BlockPos pos, String... lines) {
         level.setBlockAndUpdate(pos, Blocks.SPRUCE_SIGN.defaultBlockState());
         var sign = (SignBlockEntity) Objects.requireNonNull(level.getBlockEntity(pos));
         sign.updateText(text -> {
@@ -358,7 +371,7 @@ final class EscapeRooms {
         sign.setWaxed(true);
     }
 
-    private static void fill(ServerLevel level, BlockPos first, BlockPos last, Block block) {
+    static void fill(ServerLevel level, BlockPos first, BlockPos last, Block block) {
         var state = block.defaultBlockState();
         for (BlockPos pos : BlockPos.betweenClosed(first, last)) {
             level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
@@ -386,6 +399,17 @@ final class EscapeRooms {
             var tick = new ArrayList<String>();
             if (legacy) {
                 addLegacyGateFunctions(pack, tick);
+            } else {
+                tick.add("execute as @a[x=1,y=63,z=23,dx=14,dy=7,dz=26] if items entity @s weapon.mainhand walkingloom:route_banner"
+                        + " unless items entity @s weapon.mainhand walkingloom:route_banner[minecraft:can_place_on={blocks:[\"walkingloom:route_lock\",\"walkingloom:bound_route_lock\"]}]"
+                        + " run item modify entity @s weapon.mainhand " + PACK + ":place_practice_key");
+                tick.add("execute as @a[x=1,y=63,z=16,dx=14,dy=7,dz=6] if items entity @s weapon.mainhand minecraft:smooth_sandstone"
+                        + " unless items entity @s weapon.mainhand minecraft:smooth_sandstone[minecraft:can_place_on]"
+                        + " run item modify entity @s weapon.mainhand " + PACK + ":place_cap");
+                write(pack.resolve("data/" + PACK + "/item_modifier/place_practice_key.json"), """
+                        {"function":"minecraft:set_components","components":{"minecraft:can_place_on":{
+                          "blocks":["walkingloom:route_lock","walkingloom:bound_route_lock"]}}}
+                        """);
             }
             tick.add("execute as @a[x=1,y=63,z=-47,dx=14,dy=7,dz=30] if items entity @s weapon.mainhand walkingloom:route_banner"
                     + " unless items entity @s weapon.mainhand walkingloom:route_banner[minecraft:can_place_on]"

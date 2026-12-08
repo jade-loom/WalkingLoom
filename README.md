@@ -4,7 +4,7 @@ Record a walk, weave it into a banner, and use that banner as the key to a redst
 
 **Minecraft Java Edition 1.21.11 · Fabric · Java 21**
 
-[Download the mod v1.4.0](https://github.com/jade-loom/WalkingLoom/releases/download/v1.4.0/walkingloom-1.4.0.jar) · [Download The Last Shuttle](https://github.com/jade-loom/WalkingLoom/releases/download/v1.4.0/the-last-shuttle-1.4.0.zip) · [All releases](https://github.com/jade-loom/WalkingLoom/releases)
+[Download the mod v1.4.1](https://github.com/jade-loom/WalkingLoom/releases/download/v1.4.1/walkingloom-1.4.1.jar) · [Download The Last Shuttle](https://github.com/jade-loom/WalkingLoom/releases/download/v1.4.1/the-last-shuttle-1.4.1.zip) · [All releases](https://github.com/jade-loom/WalkingLoom/releases)
 
 ![A route map, a woven banner, and the two locks illustrate recording a route, weaving a key, and opening a lock.](docs/images/walking-loom.png)
 
@@ -38,7 +38,9 @@ Right-click a Bound Route Lock with the **Tension Lens** to see how closely its 
 
 Explore Iona’s workshop in a five-room Adventure campaign. Read a banner, follow a route across different heights, weave a key, test a banner against a Bound Route Lock, and repair the route to the final gate. The Keeper’s Journal gives you the next objective and optional hints.
 
-Install the mod from the same release as the map. Extract the world folder into your Fabric profile’s `saves` folder, then open it in **Singleplayer**. [Download The Last Shuttle](https://github.com/jade-loom/WalkingLoom/releases/download/v1.4.0/the-last-shuttle-1.4.0.zip)
+Room 1 starts with hands-on lessons. Read the six wall-mounted map guides as you weave a practice key, test a paired door, swap a banner with shears, and try the repair tools.
+
+Install the mod from the same release as the map. Extract the world folder into your Fabric profile’s `saves` folder, then open it in **Singleplayer**. [Download The Last Shuttle](https://github.com/jade-loom/WalkingLoom/releases/download/v1.4.1/the-last-shuttle-1.4.1.zip)
 
 Prefer to experiment in Creative? The lock gallery has both lock types, woven banners, and in-world guides. [Download the Creative lock gallery](https://github.com/jade-loom/WalkingLoom/releases/download/v1.2.0/walking-loom-creative-lock-gallery.zip)
 

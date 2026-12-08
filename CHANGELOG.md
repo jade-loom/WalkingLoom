@@ -2,6 +2,11 @@
 
 The releases include separate mod JAR and world ZIP downloads. The Classic world for 1.0–1.1 uses regular Route Locks so the five-room course can run with those original builds. The 1.2 world has Bound Route Locks. The journal and other workshop tools appear from 1.3 onward.
 
+## 1.4.1
+
+- Expanded Room 1 into Iona’s practice workshop with six written map panels.
+- Added hands-on lessons for the two spools, weaving, both locks, the Tension Lens, Selvedge Shears, Route Doors, Shuttle Seals, and the repair tools.
+
 ## 1.4.0
 
 - Added the Route Door. Pair it to a regular or Bound Route Lock with the Tension Lens. It opens for that lock's pulse and ignores redstone.

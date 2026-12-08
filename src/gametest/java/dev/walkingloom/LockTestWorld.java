@@ -215,7 +215,7 @@ final class LockTestWorld {
         }
     }
 
-    private static ItemStack guideMap(ServerLevel level, BufferedImage image) {
+    static ItemStack guideMap(ServerLevel level, BufferedImage image) {
         ItemStack map = MapItem.create(level, 12, 8, (byte) 0, false, false);
         var id = Objects.requireNonNull(map.get(DataComponents.MAP_ID));
         var data = Objects.requireNonNull(MapItem.getSavedData(map, level));

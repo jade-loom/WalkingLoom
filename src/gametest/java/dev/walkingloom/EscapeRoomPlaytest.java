@@ -8,17 +8,21 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import static dev.walkingloom.EscapeRooms.*;
+import static dev.walkingloom.FirstRoomWorkshop.*;
 
 final class EscapeRoomPlaytest {
     private EscapeRoomPlaytest() {}
@@ -26,6 +30,7 @@ final class EscapeRoomPlaytest {
     static void verify(ClientGameTestContext context, TestServerContext server, boolean legacy) {
         if (!legacy) {
             openJournal(context, server, "last-shuttle-journal");
+            verifyFirstRoomWorkshop(context, server);
         }
         Room first = ROOMS.getFirst();
         server.runOnServer(game -> {
@@ -42,7 +47,8 @@ final class EscapeRoomPlaytest {
         walkThroughDoor(context, server, high);
 
         Room loomRoom = ROOMS.get(2);
-        server.runOnServer(game -> recordAndWeave(game.getPlayerList().getPlayers().getFirst()));
+        server.runOnServer(game -> recordAndWeave(game.getPlayerList().getPlayers().getFirst(),
+                WEAVE_BARREL, 0, 1, RECORD_START, LOOM, WEAVE));
         context.waitTicks(6);
         server.runOnServer(game -> {
             ServerPlayer player = game.getPlayerList().getPlayers().getFirst();
@@ -105,6 +111,95 @@ final class EscapeRoomPlaytest {
         }
     }
 
+    private static void verifyFirstRoomWorkshop(ClientGameTestContext context, TestServerContext server) {
+        server.runOnServer(game -> {
+            var level = game.overworld();
+            var tiles = level.getEntitiesOfClass(ItemFrame.class, new AABB(0, FEET, 16, 17, FEET + 3, 50),
+                    frame -> frame.getTags().contains(WorkshopGuideMaps.TILE_TAG));
+            require(tiles.size() == GUIDE_PANELS * 4 && tiles.stream().allMatch(frame -> frame.getItem().has(DataComponents.MAP_ID)),
+                    "The six workshop guides need four filled map tiles each");
+        });
+        server.runCommand("tp @p 4.5 64 46 90 8");
+        context.waitFor(client -> client.player.getBlockX() == 4 && client.player.getBlockZ() == 46);
+        context.waitTicks(16);
+        context.takeScreenshot("workshop-bench-map");
+
+        server.runOnServer(game -> {
+            var player = game.getPlayerList().getPlayers().getFirst();
+            var level = player.level();
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            move(player, FIRST_GATE.south(2));
+            click(player, LEVER, Direction.SOUTH);
+            require(level.getBlockState(LEVER).getValue(LeverBlock.POWERED), "The practice lever did not switch on");
+            require(level.hasNeighborSignal(FIRST_GATE.above()) && !isOpen(level, FIRST_GATE),
+                    "The practice gate should stay shut beside the powered lever");
+
+            recordAndWeave(player, BENCH_SUPPLIES, 0, 2, PRACTICE_RECORD, PRACTICE_LOOM, FIRST);
+            var ordinaryBanner = player.getMainHandItem().copy();
+            recordAndWeave(player, BENCH_SUPPLIES, 1, 3, PRACTICE_RECORD, PRACTICE_LOOM, FIRST);
+            require(player.getMainHandItem().has(DataComponents.CAN_PLACE_ON), "Iona's Shuttle did not weave an Adventure key");
+            player.setItemInHand(InteractionHand.MAIN_HAND, ordinaryBanner);
+        });
+        context.waitTicks(6);
+        server.runOnServer(game -> {
+            var player = game.getPlayerList().getPlayers().getFirst();
+            placeKey(player, SPOOL_LOCK, Direction.NORTH, FIRST);
+            complete(player, SPOOL_LOCK, Direction.NORTH, FIRST);
+        });
+        walkThroughGate(context, server, FIRST_GATE);
+
+        server.runOnServer(game -> {
+            var player = game.getPlayerList().getPlayers().getFirst();
+            require(player.level().getBlockState(FIRST_GATE.west()).getValue(ShuttleSealBlock.SEALED),
+                    "The first practice Shuttle Seal did not light");
+            player.setItemInHand(InteractionHand.MAIN_HAND, supply(player.level(), BOUND_SUPPLIES, 1));
+            click(player, BOUND, Direction.NORTH);
+        });
+        captureScreen(context, "Tension Lens", "workshop-practice-rejected");
+        server.runOnServer(game -> {
+            var player = game.getPlayerList().getPlayers().getFirst();
+            var level = player.level();
+            complete(player, BOUND, Direction.NORTH, PRACTICE_WRONG);
+            require(!level.getBlockState(BOUND).getValue(RouteLockBlock.POWERED) && !isOpen(level, SECOND_GATE),
+                    "The red practice key should not open the bound gate");
+            move(player, BOUND.north());
+            player.setItemInHand(InteractionHand.MAIN_HAND, supply(level, BOUND_SUPPLIES, 0));
+            require(player.gameMode.destroyBlock(BOUND.above()), "The practice shears could not remove the red key");
+            player.setItemInHand(InteractionHand.MAIN_HAND, supply(level, BOUND_SUPPLIES, 2));
+            placeKey(player, BOUND, Direction.NORTH, PRACTICE_MATCH);
+            player.setItemInHand(InteractionHand.MAIN_HAND, supply(level, BOUND_SUPPLIES, 1));
+            click(player, BOUND, Direction.NORTH);
+        });
+        captureScreen(context, "Tension Lens", "workshop-practice-accepted");
+        server.runOnServer(game ->
+                complete(game.getPlayerList().getPlayers().getFirst(), BOUND, Direction.NORTH, PRACTICE_MATCH));
+        walkThroughGate(context, server, SECOND_GATE);
+
+        server.runOnServer(game -> {
+            var player = game.getPlayerList().getPlayers().getFirst();
+            var level = player.level();
+            move(player, REPAIR_SOCKET.above().east());
+            player.setItemInHand(InteractionHand.MAIN_HAND, supply(level, REPAIR_SUPPLIES, 0));
+            click(player, REPAIR_SOCKET, Direction.UP);
+            require(level.getBlockState(REPAIR_SOCKET.above()).is(Blocks.SMOOTH_SANDSTONE), "The practice cap could not be placed");
+            player.setItemInHand(InteractionHand.MAIN_HAND, supply(level, REPAIR_SUPPLIES, 1));
+            require(player.gameMode.destroyBlock(REPAIR_SOCKET.above()), "The practice chisel could not recover the cap");
+            var drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(REPAIR_SOCKET.above()).inflate(2),
+                    item -> item.getItem().is(Items.SMOOTH_SANDSTONE));
+            require(!drops.isEmpty(), "The practice cap did not drop");
+            var drop = drops.getFirst();
+            player.setItemInHand(InteractionHand.MAIN_HAND, drop.getItem().copy());
+            drop.discard();
+        });
+        context.waitTicks(6);
+        server.runOnServer(game -> {
+            var player = game.getPlayerList().getPlayers().getFirst();
+            click(player, REPAIR_SOCKET, Direction.UP);
+            require(player.level().getBlockState(REPAIR_SOCKET.above()).is(Blocks.SMOOTH_SANDSTONE),
+                    "An Adventure player could not reuse the recovered practice cap");
+        });
+    }
+
     private static void openJournal(ClientGameTestContext context, TestServerContext server, String screenshot) {
         server.runOnServer(game -> {
             var player = game.getPlayerList().getPlayers().getFirst();
@@ -130,19 +225,20 @@ final class EscapeRoomPlaytest {
         context.runOnClient(client -> client.screen.onClose());
     }
 
-    private static void recordAndWeave(ServerPlayer player) {
+    private static void recordAndWeave(ServerPlayer player, BlockPos supplies, int spoolSlot, int bannerSlot,
+                                       BlockPos start, BlockPos loom, Route route) {
         var level = player.level();
-        player.setItemInHand(InteractionHand.MAIN_HAND, supply(level, WEAVE_BARREL, 0));
+        player.setItemInHand(InteractionHand.MAIN_HAND, supply(level, supplies, spoolSlot));
         ItemStack spool = player.getMainHandItem();
-        move(player, RECORD_START);
+        move(player, start);
         player.gameMode.useItem(player, level, spool, InteractionHand.MAIN_HAND);
-        walk(player, RECORD_START, WEAVE, 0);
+        walk(player, start, route, 0);
         player.gameMode.useItem(player, level, spool, InteractionHand.MAIN_HAND);
-        require(WEAVE.equals(spool.get(WalkingLoom.ROUTE)), "The recording track did not produce the bench route");
-        move(player, LOOM.west());
-        player.setItemInHand(InteractionHand.OFF_HAND, supply(level, WEAVE_BARREL, 1));
+        require(route.equals(spool.get(WalkingLoom.ROUTE)), "The recording track did not produce the bench route");
+        move(player, loom.west());
+        player.setItemInHand(InteractionHand.OFF_HAND, supply(level, supplies, bannerSlot));
         player.setShiftKeyDown(true);
-        click(player, LOOM, Direction.WEST);
+        click(player, loom, Direction.WEST);
         player.setShiftKeyDown(false);
         player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
         var inventory = player.getInventory();
@@ -158,19 +254,28 @@ final class EscapeRoomPlaytest {
     }
 
     private static void placeKey(ServerPlayer player, Room room, Route expected) {
-        move(player, room.start());
+        placeKey(player, room.lock(), room.facing(), expected);
+    }
+
+    private static void placeKey(ServerPlayer player, BlockPos lock, Direction facing, Route expected) {
+        move(player, lock.relative(facing));
         player.setShiftKeyDown(true);
-        click(player, room.lock(), Direction.UP);
+        click(player, lock, Direction.UP);
         player.setShiftKeyDown(false);
-        require(player.level().getBlockEntity(room.lock().above()) instanceof RouteBannerEntity banner
-                && expected.equals(banner.route()), "Could not place the key in room " + room.number());
+        require(player.level().getBlockEntity(lock.above()) instanceof RouteBannerEntity banner
+                && expected.equals(banner.route()), "Could not place a key at " + lock);
     }
 
     private static void complete(ServerPlayer player, Room room, Route route) {
+        complete(player, room.lock(), room.facing(), route);
+    }
+
+    private static void complete(ServerPlayer player, BlockPos lock, Direction facing, Route route) {
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        move(player, room.start());
-        click(player, room.lock(), room.facing());
-        walk(player, room.start(), route, RouteLockBlock.clockwiseTurns(room.facing()));
+        BlockPos start = lock.relative(facing);
+        move(player, start);
+        click(player, lock, facing);
+        walk(player, start, route, RouteLockBlock.clockwiseTurns(facing));
     }
 
     private static void walk(ServerPlayer player, BlockPos start, Route route, int turns) {
@@ -203,21 +308,29 @@ final class EscapeRoomPlaytest {
     }
 
     private static void walkThroughDoor(ClientGameTestContext context, TestServerContext server, Room room) {
-        context.waitFor(client -> isOpen(client.level, room), 30);
-        server.runCommand("tp @p 8.5 64 " + (room.exitZ() + 1.5) + " 180 0");
-        context.waitFor(client -> client.player.getBlockZ() == room.exitZ() + 1);
+        walkThroughGate(context, server, room.door());
+    }
+
+    private static void walkThroughGate(ClientGameTestContext context, TestServerContext server, BlockPos door) {
+        context.waitFor(client -> isOpen(client.level, door), 30);
+        server.runCommand("tp @p " + (door.getX() + 0.5) + " " + door.getY() + " " + (door.getZ() + 1.5) + " 180 0");
+        context.waitFor(client -> client.player.getBlockZ() == door.getZ() + 1);
         context.getInput().holdKey(options -> options.keyUp);
         try {
-            context.waitFor(client -> client.player.getBlockZ() < room.exitZ(), 50);
+            context.waitFor(client -> client.player.getBlockZ() < door.getZ(), 50);
         } finally {
             context.getInput().releaseKey(options -> options.keyUp);
         }
     }
 
     private static boolean isOpen(net.minecraft.world.level.Level level, Room room) {
-        var state = level.getBlockState(room.door());
+        return isOpen(level, room.door());
+    }
+
+    private static boolean isOpen(net.minecraft.world.level.Level level, BlockPos door) {
+        var state = level.getBlockState(door);
         return (state.is(Blocks.IRON_DOOR) || state.is(WalkingLoom.ROUTE_DOOR)) && state.getValue(DoorBlock.OPEN)
-                && level.getBlockState(room.door().above()).getValue(DoorBlock.OPEN);
+                && level.getBlockState(door.above()).getValue(DoorBlock.OPEN);
     }
 
     private static void require(boolean passed, String message) {
