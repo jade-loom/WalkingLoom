@@ -16,7 +16,7 @@ Record a walk, weave it into a banner, and use that banner as the key to a redst
 
 ## Survival recipes
 
-[![Crafting guide for five items. For the Route Spool, put a stick in the center and string on each of its four sides. The Route Lock rows are iron–redstone–iron, redstone–cobblestone–redstone, and three iron ingots. The Bound Route Lock uses a Route Lock and an amethyst shard. The Route Door uses an iron door, a copper ingot, and redstone dust. The Tension Lens uses a spyglass and a copper ingot. The last three recipes are shapeless.](docs/images/survival-recipes.png)](docs/images/survival-recipes.png)
+[![Crafting guide for five items. For the Route Spool, put a stick in the center and string on each of its four sides. The Route Lock rows are iron–redstone–iron, redstone–cobblestone–redstone, and three iron ingots. The Bound Route Lock uses a Route Lock and an amethyst shard. The Route Door uses an iron door, a copper ingot, and redstone dust. The Tension Lens uses a spyglass and a copper ingot. The last three recipes are shapeless.](docs/images/survival-recipes-minecraft-1.21.11.png)](docs/images/survival-recipes-minecraft-1.21.11.png)
 
 ## Record, weave, and unlock
 
