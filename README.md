@@ -4,7 +4,7 @@ Record a walk, weave it into a banner, and use that banner as the key to a redst
 
 **Minecraft Java Edition 1.21.11 · Fabric · Java 21**
 
-[Download the mod v1.7.0](https://github.com/jade-loom/WalkingLoom/releases/download/v1.7.0/walkingloom-1.7.0.jar) · [Download The Last Shuttle](https://github.com/jade-loom/WalkingLoom/releases/download/v1.7.0/the-last-shuttle-1.7.0.zip) · [All releases](https://github.com/jade-loom/WalkingLoom/releases)
+[Download the mod v1.7.1](https://github.com/jade-loom/WalkingLoom/releases/download/v1.7.1/walkingloom-1.7.1.jar) · [Download The Last Shuttle](https://github.com/jade-loom/WalkingLoom/releases/download/v1.7.1/the-last-shuttle-1.7.1.zip) · [All releases](https://github.com/jade-loom/WalkingLoom/releases)
 
 [How to weave](#record-weave-and-unlock) · [Survival recipes](#survival-recipes) · [Play the escape rooms](#play-the-last-shuttle)
 
@@ -44,7 +44,7 @@ Room 1 starts with hands-on lessons. Read the six wall-mounted map guides as you
 
 The map supplies the **Keeper’s Journal**, **Iona’s Shuttle**, and **Selvedge Shears** as you play. The **Shuttle Seals** light up as you clear rooms.
 
-Install the mod from the same release as the map. Extract the world folder into your Fabric profile’s `saves` folder, then open it in **Singleplayer**. [Download The Last Shuttle](https://github.com/jade-loom/WalkingLoom/releases/download/v1.7.0/the-last-shuttle-1.7.0.zip)
+Install the mod from the same release as the map. Extract the world folder into your Fabric profile’s `saves` folder, then open it in **Singleplayer**. [Download The Last Shuttle](https://github.com/jade-loom/WalkingLoom/releases/download/v1.7.1/the-last-shuttle-1.7.1.zip)
 
 Prefer to experiment in Creative? The lock gallery has both lock types, woven banners, and in-world guides. [Download the Creative lock gallery](https://github.com/jade-loom/WalkingLoom/releases/download/v1.2.0/walking-loom-creative-lock-gallery.zip)
 
@@ -64,7 +64,7 @@ Name a **Brass Plaque** at an anvil before placing it, then right-click to read 
 
 ### Mill walls, floors, and trim
 
-In v1.7.0, **Woven Panel** and **Twill Wall** share the same ingredients and may compete for the same crafting result. Both are available in Creative.
+**Woven Panel** and **Twill Wall** share the same ingredients and may compete for the same crafting result. Both are available in Creative.
 
 [![Nine recipes, each yielding four blocks. Warp Board uses oak planks and string. Twill Wall uses cyan wool and copper ingot. Selvedge Wall uses purple wool and copper ingot. Shuttle Parquet uses spruce planks and orange dye. Dyework Tile uses terracotta and cyan dye. Loom Rib uses dark oak planks and copper ingot. Linen, Indigo, and Madder Plaster combine calcite with white, cyan, or pink dye respectively.](docs/images/crafting-mill-materials.png)](docs/images/crafting-mill-materials.png)
 
