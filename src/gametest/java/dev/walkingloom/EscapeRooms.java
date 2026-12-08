@@ -45,7 +45,14 @@ final class EscapeRooms {
             new Room(4, "Tension Gallery", -48, 4, Direction.NORTH,
                     Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.AMETHYST_BLOCK, Blocks.PEARLESCENT_FROGLIGHT),
             new Room(5, "The East Gate", -64, 4, Direction.EAST,
-                    Blocks.DEEPSLATE_TILES, Blocks.GILDED_BLACKSTONE, Blocks.OCHRE_FROGLIGHT));
+                    Blocks.DEEPSLATE_TILES, Blocks.GILDED_BLACKSTONE, Blocks.OCHRE_FROGLIGHT),
+            new Room(6, "The Tension Bridge", -80, 5, Direction.NORTH, Blocks.STONE, Blocks.STONE, Blocks.OCHRE_FROGLIGHT),
+            new Room(7, "The Unwinding", -96, 5, Direction.NORTH, Blocks.STONE, Blocks.STONE, Blocks.OCHRE_FROGLIGHT),
+            new Room(8, "The Shuttle Relay", -112, 4, Direction.NORTH, Blocks.STONE, Blocks.STONE, Blocks.OCHRE_FROGLIGHT));
+
+    private static List<Room> rooms(boolean legacy) {
+        return legacy ? ROOMS.subList(0, 5) : ROOMS;
+    }
 
     static final Route FIRST = route(step(1, 0), step(2, 0), step(2, -1), step(2, -2));
     static final Route HIGH = route(step(1, 0), step(2, 0), new Route.Cell(2, 1, -1),
@@ -105,7 +112,7 @@ final class EscapeRooms {
             EscapeRoomPlaytest.verify(context, server, legacy);
             context.waitTicks(95);
             server.runOnServer(game -> {
-                for (Room room : ROOMS) {
+                for (Room room : rooms(legacy)) {
                     if (!game.overworld().getBlockState(room.door()).getValue(DoorBlock.OPEN)) {
                         throw new IllegalStateException("The workshop gate in room " + room.number + " did not stay open");
                     }
@@ -129,22 +136,23 @@ final class EscapeRooms {
     }
 
     private static void build(ServerLevel level, boolean legacy) {
-        fill(level, new BlockPos(0, FEET - 1, -73), new BlockPos(16, FEET - 1, 16), Blocks.POLISHED_DEEPSLATE);
-        fill(level, new BlockPos(0, FEET + 6, -73), new BlockPos(16, FEET + 6, 16), Blocks.DEEPSLATE_TILES);
-        fill(level, new BlockPos(0, FEET, 16), new BlockPos(16, FEET + 5, 16), Blocks.POLISHED_ANDESITE);
+        int end = legacy ? -73 : -121;
+        fill(level, new BlockPos(0, FEET - 1, end), new BlockPos(16, FEET - 1, 16), legacy ? Blocks.POLISHED_DEEPSLATE : WalkingLoom.SHUTTLE_PARQUET);
+        fill(level, new BlockPos(0, FEET + 6, end), new BlockPos(16, FEET + 6, 16), legacy ? Blocks.DEEPSLATE_TILES : WalkingLoom.LOOM_RIB);
+        fill(level, new BlockPos(0, FEET, 16), new BlockPos(16, FEET + 5, 16), legacy ? Blocks.POLISHED_ANDESITE : WalkingLoom.WARP_BOARD);
 
-        for (Room room : ROOMS) {
+        for (Room room : rooms(legacy)) {
             buildRoom(level, room, legacy);
         }
         for (int wall : List.of(0, 16)) {
-            fill(level, new BlockPos(wall, FEET, -73), new BlockPos(wall, FEET + 5, -65), Blocks.POLISHED_BLACKSTONE_BRICKS);
+            fill(level, new BlockPos(wall, FEET, end), new BlockPos(wall, FEET + 5, end + 8), legacy ? Blocks.POLISHED_BLACKSTONE_BRICKS : WalkingLoom.MADDER_PLASTER);
         }
-        fill(level, new BlockPos(0, FEET, -73), new BlockPos(16, FEET + 5, -73), Blocks.POLISHED_BLACKSTONE_BRICKS);
-        fill(level, new BlockPos(5, FEET - 1, -72), new BlockPos(11, FEET - 1, -66), Blocks.GOLD_BLOCK);
-        fill(level, new BlockPos(5, FEET + 6, -71), new BlockPos(11, FEET + 6, -66),
+        fill(level, new BlockPos(0, FEET, end), new BlockPos(16, FEET + 5, end), legacy ? Blocks.POLISHED_BLACKSTONE_BRICKS : WalkingLoom.LINEN_PLASTER);
+        fill(level, new BlockPos(5, FEET - 1, end + 1), new BlockPos(11, FEET - 1, end + 7), legacy ? Blocks.GOLD_BLOCK : WalkingLoom.DYE_TILE);
+        fill(level, new BlockPos(5, FEET + 6, end + 2), new BlockPos(11, FEET + 6, end + 7),
                 legacy ? Blocks.OCHRE_FROGLIGHT : WalkingLoom.BOBBIN_LAMP);
-        landingCrest(level);
-        label(level, legacy, new BlockPos(8, FEET, -70), "KEEPER'S LANDING", "The last shuttle", "is home.");
+        landingCrest(level, end, legacy);
+        label(level, legacy, new BlockPos(8, FEET, end + 3), "KEEPER'S LANDING", "The last shuttle", "is home.");
         level.setBlockAndUpdate(new BlockPos(8, FEET, 10), Blocks.WAXED_CHISELED_COPPER.defaultBlockState());
         label(level, legacy, new BlockPos(8, FEET + 1, 10), "THE LAST SHUTTLE", "Iona's workshop",
                 legacy ? "5 escape rooms" : "Use your journal");
@@ -192,10 +200,11 @@ final class EscapeRooms {
         resetPuzzles(level, legacy);
         if (!legacy) {
             FirstRoomWorkshop.build(level);
+            MillRooms.build(level);
         }
     }
 
-    private static void landingCrest(ServerLevel level) {
+    private static void landingCrest(ServerLevel level, int end, boolean legacy) {
         List<String> rows = List.of(
                 "....G....",
                 "...GTG...",
@@ -207,13 +216,13 @@ final class EscapeRooms {
         for (int row = 0; row < rows.size(); row++) {
             for (int column = 0; column < rows.get(row).length(); column++) {
                 Block block = switch (rows.get(row).charAt(column)) {
-                    case 'G' -> Blocks.WAXED_CHISELED_COPPER;
-                    case 'T' -> Blocks.WAXED_OXIDIZED_CUT_COPPER;
-                    case 'W' -> Blocks.WHITE_GLAZED_TERRACOTTA;
-                    case 'L' -> Blocks.VERDANT_FROGLIGHT;
-                    default -> Blocks.POLISHED_BLACKSTONE_BRICKS;
+                    case 'G' -> legacy ? Blocks.WAXED_CHISELED_COPPER : WalkingLoom.LOOM_RIB;
+                    case 'T' -> legacy ? Blocks.WAXED_OXIDIZED_CUT_COPPER : WalkingLoom.SELVEDGE_WALL;
+                    case 'W' -> legacy ? Blocks.WHITE_GLAZED_TERRACOTTA : WalkingLoom.LINEN_PLASTER;
+                    case 'L' -> legacy ? Blocks.VERDANT_FROGLIGHT : WalkingLoom.BOBBIN_LAMP;
+                    default -> legacy ? Blocks.POLISHED_BLACKSTONE_BRICKS : WalkingLoom.MADDER_PLASTER;
                 };
-                level.setBlockAndUpdate(new BlockPos(4 + column, FEET + 6 - row, -73), block.defaultBlockState());
+                level.setBlockAndUpdate(new BlockPos(4 + column, FEET + 6 - row, end), block.defaultBlockState());
             }
         }
     }
@@ -221,39 +230,43 @@ final class EscapeRooms {
     private static void buildRoom(ServerLevel level, Room room, boolean legacy) {
         int north = room.exitZ;
         int south = north + 15;
+        if (!legacy) {
+            MillDecor.room(level, room.number, north);
+            int plaqueX = room.number == 8 ? 13 : 11;
+            level.setBlockAndUpdate(new BlockPos(plaqueX, FEET, north + 13), WalkingLoom.LOOM_RIB.defaultBlockState());
+            plaque(level, new BlockPos(plaqueX, FEET + 1, north + 13), "ROOM " + room.number, room.name);
+            return;
+        }
+        Block wallBlock = room.wall;
+        Block trim = room.trim;
         for (int wall : List.of(0, 16)) {
-            fill(level, new BlockPos(wall, FEET, north), new BlockPos(wall, FEET + 5, south), room.wall);
-            fill(level, new BlockPos(wall, FEET + 2, north), new BlockPos(wall, FEET + 2, south), room.trim);
+            fill(level, new BlockPos(wall, FEET, north), new BlockPos(wall, FEET + 5, south), wallBlock);
+            fill(level, new BlockPos(wall, FEET + 2, north), new BlockPos(wall, FEET + 2, south), trim);
             for (int z = north + 2; z < south; z += 5) {
                 int column = wall == 0 ? 1 : 15;
-                fill(level, new BlockPos(column, FEET, z), new BlockPos(column, FEET + 5, z), room.wall);
-                if (!legacy) {
-                    level.setBlockAndUpdate(new BlockPos(column, FEET + 2, z), WalkingLoom.WOVEN_PANEL.defaultBlockState());
-                }
-                level.setBlockAndUpdate(new BlockPos(column, FEET + 3, z),
-                        (legacy ? room.light : WalkingLoom.BOBBIN_LAMP).defaultBlockState());
+                fill(level, new BlockPos(column, FEET, z), new BlockPos(column, FEET + 5, z), wallBlock);
+                level.setBlockAndUpdate(new BlockPos(column, FEET + 3, z), room.light.defaultBlockState());
             }
         }
-        fill(level, new BlockPos(1, FEET, north), new BlockPos(15, FEET + 5, north), room.wall);
-        fill(level, new BlockPos(6, FEET, north), new BlockPos(10, FEET + 3, north), room.trim);
+        fill(level, new BlockPos(1, FEET, north), new BlockPos(15, FEET + 5, north), wallBlock);
+        fill(level, new BlockPos(6, FEET, north), new BlockPos(10, FEET + 3, north), trim);
         for (int z = north + 3; z < south; z += 4) {
-            fill(level, new BlockPos(6, FEET + 6, z), new BlockPos(10, FEET + 6, z),
-                    legacy ? room.light : WalkingLoom.BOBBIN_LAMP);
+            fill(level, new BlockPos(6, FEET + 6, z), new BlockPos(10, FEET + 6, z), room.light);
         }
         for (int z = north + 2; z < south; z += 2) {
             for (int x : List.of(2, 14)) {
-                level.setBlockAndUpdate(new BlockPos(x, FEET - 1, z), room.trim.defaultBlockState());
-                level.setBlockAndUpdate(new BlockPos(x, FEET - 1, z + 1), room.wall.defaultBlockState());
+                level.setBlockAndUpdate(new BlockPos(x, FEET - 1, z), trim.defaultBlockState());
+                level.setBlockAndUpdate(new BlockPos(x, FEET - 1, z + 1), wallBlock.defaultBlockState());
             }
         }
-        fill(level, new BlockPos(1, FEET - 1, north + 1), new BlockPos(15, FEET - 1, north + 1), room.trim);
+        fill(level, new BlockPos(1, FEET - 1, north + 1), new BlockPos(15, FEET - 1, north + 1), trim);
 
-        level.setBlockAndUpdate(new BlockPos(11, FEET, north + 13), room.trim.defaultBlockState());
-        label(level, legacy, new BlockPos(11, FEET + 1, north + 13), "ROOM " + room.number, room.name);
+        level.setBlockAndUpdate(new BlockPos(11, FEET, north + 13), trim.defaultBlockState());
+        label(level, true, new BlockPos(11, FEET + 1, north + 13), "ROOM " + room.number, room.name);
     }
 
     private static void resetPuzzles(ServerLevel level, boolean legacy) {
-        for (Room room : ROOMS) {
+        for (Room room : rooms(legacy)) {
             if (legacy) {
                 level.setBlockAndUpdate(room.latch(), room.trim.defaultBlockState());
                 level.setBlockAndUpdate(room.indicator(), Blocks.REDSTONE_LAMP.defaultBlockState());
@@ -284,6 +297,9 @@ final class EscapeRooms {
                 key(level, REJECT, DyeColor.YELLOW, "Candidate B", legacy), legacy ? ItemStack.EMPTY : new ItemStack(WalkingLoom.LENS));
 
         barrel(level, EAST_BARREL, repairSupplies(level, legacy));
+        if (!legacy) {
+            MillRooms.reset(level);
+        }
     }
 
     static ItemStack[] repairSupplies(ServerLevel level, boolean legacy) {
@@ -296,7 +312,7 @@ final class EscapeRooms {
         return new ItemStack[]{caps, chisel};
     }
 
-    private static void setupLock(ServerLevel level, Room room, Route route, DyeColor dye, Route reference, boolean legacy) {
+    static void setupLock(ServerLevel level, Room room, Route route, DyeColor dye, Route reference, boolean legacy) {
         Block lock = reference == null ? WalkingLoom.LOCK : WalkingLoom.BOUND_LOCK;
         level.setBlockAndUpdate(room.start().below(), (legacy ? Blocks.CYAN_CONCRETE : WalkingLoom.START_TILE).defaultBlockState());
         level.setBlockAndUpdate(room.lock(), lock.defaultBlockState().setValue(RouteLockBlock.FACING, room.facing));
@@ -462,7 +478,7 @@ final class EscapeRooms {
     }
 
     private static void addLegacyGateFunctions(Path pack, List<String> tick) throws IOException {
-        for (Room room : ROOMS) {
+        for (Room room : rooms(true)) {
             Route required = switch (room.number) {
                 case 3 -> WEAVE;
                 case 4 -> MATCH;

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "walkingloom:block/loom_bridge_folded"
+    },
+    "powered=true": {
+      "model": "walkingloom:block/loom_bridge"
+    }
+  }
+}

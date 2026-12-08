@@ -43,33 +43,14 @@ final class FirstRoomWorkshop {
     private FirstRoomWorkshop() {}
 
     static void build(ServerLevel level) {
-        fill(level, new BlockPos(0, FEET - 1, 17), new BlockPos(16, FEET - 1, 50), Blocks.POLISHED_DEEPSLATE);
-        fill(level, new BlockPos(0, FEET + 6, 17), new BlockPos(16, FEET + 6, 50), Blocks.DEEPSLATE_TILES);
-        fill(level, new BlockPos(0, FEET, 50), new BlockPos(16, FEET + 5, 50), Blocks.POLISHED_ANDESITE);
-        for (int x : List.of(0, 16)) {
-            fill(level, new BlockPos(x, FEET, 17), new BlockPos(x, FEET + 5, 49), Blocks.POLISHED_ANDESITE);
-            fill(level, new BlockPos(x, FEET + 3, 17), new BlockPos(x, FEET + 3, 49), WalkingLoom.WOVEN_PANEL);
-        }
-        for (int z : List.of(19, 28, 36, 42, 48)) {
-            for (int x : List.of(1, 15)) {
-                if (z == 19 || z == 48) {
-                    level.setBlockAndUpdate(new BlockPos(x, FEET + 3, z), WalkingLoom.BOBBIN_LAMP.defaultBlockState());
-                } else {
-                    level.setBlockAndUpdate(new BlockPos(x, FEET + 3, z), Blocks.STRIPPED_DARK_OAK_WOOD.defaultBlockState());
-                }
-            }
-        }
-        for (int z : List.of(18, 22, 27, 31, 35, 40, 44, 48)) {
-            fill(level, new BlockPos(3, FEET + 6, z), new BlockPos(13, FEET + 6, z), WalkingLoom.WOVEN_PANEL);
-            for (int x : List.of(4, 8, 12)) {
-                level.setBlockAndUpdate(new BlockPos(x, FEET + 6, z), WalkingLoom.BOBBIN_LAMP.defaultBlockState());
-            }
-        }
+        fill(level, new BlockPos(0, FEET - 1, 17), new BlockPos(16, FEET - 1, 50), WalkingLoom.SHUTTLE_PARQUET);
+        MillDecor.workshop(level);
         fill(level, new BlockPos(6, FEET, 16), new BlockPos(10, FEET + 3, 16), Blocks.AIR);
         for (var gate : List.of(FIRST_GATE, SECOND_GATE)) {
             int z = gate.getZ();
-            fill(level, new BlockPos(1, FEET, z), new BlockPos(15, FEET + 5, z), Blocks.POLISHED_ANDESITE);
-            fill(level, new BlockPos(6, FEET, z), new BlockPos(10, FEET + 3, z), Blocks.WAXED_CUT_COPPER);
+            fill(level, new BlockPos(0, FEET, z), new BlockPos(16, FEET + 5, z), WalkingLoom.LINEN_PLASTER);
+            fill(level, new BlockPos(0, FEET + 6, z), new BlockPos(16, FEET + 6, z), WalkingLoom.LINEN_PLASTER);
+            fill(level, new BlockPos(6, FEET, z), new BlockPos(10, FEET + 3, z), WalkingLoom.LOOM_RIB);
             fill(level, new BlockPos(6, FEET + 3, z), new BlockPos(10, FEET + 3, z), WalkingLoom.WOVEN_PANEL);
             level.setBlockAndUpdate(gate.above(3), WalkingLoom.BOBBIN_LAMP.defaultBlockState());
         }
@@ -137,7 +118,7 @@ final class FirstRoomWorkshop {
                 "for an extra hint.",
                 "",
                 "The practice gates stay open.",
-                "The journal tracks the five",
+                "The journal tracks all eight",
                 "main rooms after practice.");
         map(level, 1, 46, Direction.EAST, "BENCH", "Record and weave", teal,
                 "Take a Route Spool. On gold,",

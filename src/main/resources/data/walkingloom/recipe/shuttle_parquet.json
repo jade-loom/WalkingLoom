@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:spruce_planks",
+    "minecraft:orange_dye"
+  ],
+  "result": {
+    "id": "walkingloom:shuttle_parquet",
+    "count": 4
+  }
+}

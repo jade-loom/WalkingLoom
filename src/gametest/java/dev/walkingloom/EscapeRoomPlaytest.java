@@ -89,7 +89,7 @@ final class EscapeRoomPlaytest {
         });
         walkThroughDoor(context, server, comparison);
 
-        Room east = ROOMS.getLast();
+        Room east = ROOMS.get(4);
         server.runOnServer(game -> {
             ServerPlayer player = game.getPlayerList().getPlayers().getFirst();
             player.setItemInHand(InteractionHand.MAIN_HAND, supply(player.level(), EAST_BARREL, 0));
@@ -108,8 +108,65 @@ final class EscapeRoomPlaytest {
         if (legacy) {
             context.takeScreenshot("last-shuttle-classic-finish");
         } else {
+            verifyMill(context, server);
             openJournal(context, server, "last-shuttle-finish");
         }
+    }
+
+    private static void verifyMill(ClientGameTestContext context, TestServerContext server) {
+        Room bridgeRoom = ROOMS.get(5);
+        context.takeScreenshot("mill-tension-bridge");
+        server.runOnServer(game -> {
+            var player = game.getPlayerList().getPlayers().getFirst();
+            var level = player.level();
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            for (var bridge : MillRooms.BRIDGES) {
+                require(level.getBlockState(bridge).getCollisionShape(level, bridge).isEmpty(), "A bridge should begin retracted");
+                var lever = MillRooms.bridgeLever(bridge);
+                move(player, lever.east());
+                click(player, lever, Direction.UP);
+                require(Block.isShapeFullBlock(level.getBlockState(bridge).getCollisionShape(level, bridge)),
+                        "A powered bridge needs a full walking surface");
+            }
+            complete(player, bridgeRoom, FIRST);
+        });
+        walkThroughDoor(context, server, bridgeRoom);
+
+        Room reverseRoom = ROOMS.get(6);
+        context.takeScreenshot("mill-unwinding");
+        server.runOnServer(game -> {
+            var player = game.getPlayerList().getPlayers().getFirst();
+            reverseKey(player, reverseRoom, MillRooms.BOBBIN_BARREL, MATCH);
+            complete(player, reverseRoom, MATCH);
+        });
+        walkThroughDoor(context, server, reverseRoom);
+
+        server.runOnServer(game -> {
+            var player = game.getPlayerList().getPlayers().getFirst();
+            require(!isOpen(player.level(), MillRooms.RELAY_DOOR), "The timed gate opened before the relay");
+            complete(player, MillRooms.RELAY_LOCK, Direction.NORTH, MillRooms.RELAY);
+        });
+        walkThroughGate(context, server, MillRooms.RELAY_DOOR);
+        context.waitTicks(125);
+        Room finalRoom = ROOMS.getLast();
+        server.runOnServer(game -> {
+            var player = game.getPlayerList().getPlayers().getFirst();
+            require(!isOpen(player.level(), MillRooms.RELAY_DOOR), "The timed gate failed to close");
+            reverseKey(player, finalRoom, MillRooms.RELAY_BARREL, MillRooms.FINALE);
+            complete(player, finalRoom, MillRooms.FINALE);
+        });
+        walkThroughDoor(context, server, finalRoom);
+    }
+
+    private static void reverseKey(ServerPlayer player, Room room, BlockPos supplies, Route expected) {
+        move(player, room.start());
+        var level = player.level();
+        require(level.getBlockEntity(room.lock().above()) instanceof RouteBannerEntity original
+                && expected.reversed().orElseThrow().equals(original.route()), "The puzzle should start with a reversed banner");
+        player.setItemInHand(InteractionHand.MAIN_HAND, supply(level, supplies, 0));
+        click(player, room.lock().above(), room.facing());
+        require(level.getBlockEntity(room.lock().above()) instanceof RouteBannerEntity banner
+                && expected.equals(banner.route()), "The Reverse Bobbin did not flip the route");
     }
 
     private static void verifyFirstRoomWorkshop(ClientGameTestContext context, TestServerContext server) {

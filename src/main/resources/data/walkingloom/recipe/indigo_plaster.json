@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:calcite",
+    "minecraft:cyan_dye"
+  ],
+  "result": {
+    "id": "walkingloom:indigo_plaster",
+    "count": 4
+  }
+}

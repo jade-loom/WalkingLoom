@@ -6,6 +6,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.ArrayList;
+import java.util.Optional;
 
 public final class Route {
     public static final int MIN_MOVES = 4;
@@ -82,6 +84,16 @@ public final class Route {
 
     public int size() {
         return positions.size();
+    }
+
+    public Optional<Route> reversed() {
+        Cell end = positions.getLast();
+        var reversed = new ArrayList<Cell>(size());
+        for (int i = size() - 2; i >= 0; i--) {
+            reversed.add(positions.get(i).minus(end));
+        }
+        reversed.add(Cell.ORIGIN.minus(end));
+        return validationError(reversed) == null ? Optional.of(of(reversed)) : Optional.empty();
     }
 
     public Cell move(int index) {

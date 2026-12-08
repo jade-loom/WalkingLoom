@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:copper_ingot",
+    "minecraft:redstone",
+    "minecraft:spruce_planks"
+  ],
+  "result": {
+    "id": "walkingloom:loom_bridge",
+    "count": 1
+  }
+}

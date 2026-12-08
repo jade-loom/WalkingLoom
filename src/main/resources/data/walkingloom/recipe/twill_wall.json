@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:cyan_wool",
+    "minecraft:copper_ingot"
+  ],
+  "result": {
+    "id": "walkingloom:twill_wall",
+    "count": 4
+  }
+}

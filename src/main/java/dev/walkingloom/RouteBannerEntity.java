@@ -30,6 +30,15 @@ public final class RouteBannerEntity extends BlockEntity {
         return route;
     }
 
+    void replaceRoute(Route route) {
+        this.route = route;
+        setChanged();
+        if (level != null) {
+            var state = getBlockState();
+            level.sendBlockUpdated(worldPosition, state, state, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        }
+    }
+
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);

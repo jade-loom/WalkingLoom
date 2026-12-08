@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "walkingloom:route_spool",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "walkingloom:reverse_bobbin",
+    "count": 1
+  }
+}

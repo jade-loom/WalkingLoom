@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:calcite",
+    "minecraft:pink_dye"
+  ],
+  "result": {
+    "id": "walkingloom:madder_plaster",
+    "count": 4
+  }
+}

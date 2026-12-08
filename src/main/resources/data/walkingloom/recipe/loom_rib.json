@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:dark_oak_planks",
+    "minecraft:copper_ingot"
+  ],
+  "result": {
+    "id": "walkingloom:loom_rib",
+    "count": 4
+  }
+}

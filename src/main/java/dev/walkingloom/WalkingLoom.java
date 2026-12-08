@@ -98,6 +98,17 @@ public final class WalkingLoom implements ModInitializer {
             blockProperties("start_tile").strength(1.5F).sound(SoundType.STONE)));
     static final Block CAP_SOCKET = block("cap_socket", new Block(
             blockProperties("cap_socket").strength(2.0F).sound(SoundType.COPPER)));
+    static final Block LOOM_BRIDGE = block("loom_bridge", new LoomBridgeBlock(
+            blockProperties("loom_bridge").strength(2).sound(SoundType.COPPER).noOcclusion().dynamicShape()));
+    static final Block WARP_BOARD = workshopMaterial("warp_board", SoundType.WOOD);
+    static final Block TWILL_WALL = workshopMaterial("twill_wall", SoundType.WOOL);
+    static final Block SELVEDGE_WALL = workshopMaterial("selvedge_wall", SoundType.WOOL);
+    static final Block SHUTTLE_PARQUET = workshopMaterial("shuttle_parquet", SoundType.WOOD);
+    static final Block DYE_TILE = workshopMaterial("dye_tile", SoundType.STONE);
+    static final Block LOOM_RIB = workshopMaterial("loom_rib", SoundType.WOOD);
+    static final Block LINEN_PLASTER = workshopMaterial("linen_plaster", SoundType.STONE);
+    static final Block INDIGO_PLASTER = workshopMaterial("indigo_plaster", SoundType.STONE);
+    static final Block MADDER_PLASTER = workshopMaterial("madder_plaster", SoundType.STONE);
     public static final BlockEntityType<RouteLockEntity> LOCK_ENTITY =
             blockEntity("route_lock", FabricBlockEntityTypeBuilder.create(RouteLockEntity::new, LOCK, BOUND_LOCK));
     public static final BlockEntityType<RouteBannerEntity> BANNER_ENTITY =
@@ -133,6 +144,13 @@ public final class WalkingLoom implements ModInitializer {
     static final Item YARN_RACK_ITEM = blockItem("yarn_rack", YARN_RACK);
     static final Item START_TILE_ITEM = blockItem("start_tile", START_TILE);
     static final Item CAP_SOCKET_ITEM = blockItem("cap_socket", CAP_SOCKET);
+    static final Item REVERSE_BOBBIN = item("reverse_bobbin", new Item(itemProperties("reverse_bobbin").stacksTo(1)));
+    static final List<Item> MILL_BLOCK_ITEMS = List.of(blockItem("loom_bridge", LOOM_BRIDGE),
+            blockItem("warp_board", WARP_BOARD), blockItem("twill_wall", TWILL_WALL),
+            blockItem("selvedge_wall", SELVEDGE_WALL), blockItem("shuttle_parquet", SHUTTLE_PARQUET),
+            blockItem("dye_tile", DYE_TILE), blockItem("loom_rib", LOOM_RIB),
+            blockItem("linen_plaster", LINEN_PLASTER), blockItem("indigo_plaster", INDIGO_PLASTER),
+            blockItem("madder_plaster", MADDER_PLASTER));
 
     @Override
     public void onInitialize() {
@@ -153,6 +171,7 @@ public final class WalkingLoom implements ModInitializer {
             entries.accept(JOURNAL);
             entries.accept(LENS);
             entries.accept(SHEARS);
+            entries.accept(REVERSE_BOBBIN);
         });
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> {
             entries.accept(BRASS_PLAQUE_ITEM);
@@ -162,6 +181,7 @@ public final class WalkingLoom implements ModInitializer {
             entries.accept(YARN_RACK_ITEM);
             entries.accept(START_TILE_ITEM);
             entries.accept(CAP_SOCKET_ITEM);
+            MILL_BLOCK_ITEMS.forEach(entries::accept);
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerList().getPlayers().forEach(RouteSessions::tick));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> RouteSessions.clear(handler.player));
@@ -176,6 +196,19 @@ public final class WalkingLoom implements ModInitializer {
                 return InteractionResult.PASS;
             }
             ItemStack spool = player.getMainHandItem();
+            if (spool.is(REVERSE_BOBBIN) && level.getBlockEntity(hit.getBlockPos()) instanceof RouteBannerEntity banner) {
+                if (player instanceof ServerPlayer serverPlayer && banner.route() != null) {
+                    var reversed = banner.route().reversed();
+                    if (reversed.isPresent()) {
+                        banner.replaceRoute(reversed.get());
+                        level.playSound(null, hit.getBlockPos(), SoundEvents.UI_LOOM_TAKE_RESULT, SoundSource.BLOCKS, 0.8F, 0.9F);
+                        feedback(serverPlayer, "reverse.done");
+                    } else {
+                        feedback(serverPlayer, "reverse.bounds");
+                    }
+                }
+                return InteractionResult.SUCCESS;
+            }
             if (spool.is(LENS)) {
                 return SurveyLensItem.interact(level, hit.getBlockPos(), player, spool);
             }
@@ -252,5 +285,9 @@ public final class WalkingLoom implements ModInitializer {
 
     private static Item blockItem(String name, Block block) {
         return item(name, new BlockItem(block, itemProperties(name).useBlockDescriptionPrefix()));
+    }
+
+    private static Block workshopMaterial(String name, SoundType sound) {
+        return block(name, new Block(blockProperties(name).strength(1.7F).sound(sound)));
     }
 }

@@ -9,7 +9,7 @@ public record WorkshopPayload(int typeId, int value, int total) implements Custo
     public static final int JOURNAL = 0;
     public static final int GAUGE = 1;
     public static final int SEAL = 2;
-    public static final int CHAPTERS = 5;
+    public static final int CHAPTERS = 8;
     public static final Type<WorkshopPayload> TYPE = new Type<>(WalkingLoom.id("workshop"));
     public static final StreamCodec<RegistryFriendlyByteBuf, WorkshopPayload> CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, WorkshopPayload::typeId, ByteBufCodecs.VAR_INT, WorkshopPayload::value,

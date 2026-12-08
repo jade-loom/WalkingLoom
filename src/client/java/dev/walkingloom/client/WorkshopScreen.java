@@ -40,7 +40,7 @@ final class WorkshopScreen extends Screen {
         super(label(payload.typeId() == WorkshopPayload.JOURNAL ? "journal.title" : "gauge.title"));
         this.payload = payload;
         icon = new ItemStack(BuiltInRegistries.ITEM.getValue(isJournal() ? JOURNAL_ICON : GAUGE_ICON));
-        page = Math.min(payload.value(), WorkshopPayload.CHAPTERS - 1);
+        page = Math.max(0, Math.min(payload.value(), payload.total() - 1));
     }
 
     @Override
@@ -108,9 +108,9 @@ final class WorkshopScreen extends Screen {
         }
         int textX = leftEdge + 14;
         int textWidth = rightEdge - textX - 10;
-        int states = WorkshopPayload.CHAPTERS;
+        int states = payload.total();
         for (int i = 0; i < states; i++) {
-            int x = rightEdge - 60 + i * 10;
+            int x = rightEdge - 10 - states * 10 + i * 10;
             graphics.fill(x, pageTop + 11, x + 7, pageTop + 16, i < payload.value() ? 0xff247665 : PAPER_SHADE);
             if (i == page) {
                 graphics.renderOutline(x - 1, pageTop + 9, 9, 9, INK);
@@ -188,7 +188,7 @@ final class WorkshopScreen extends Screen {
 
     private void updateButtons() {
         previous.active = page > 0;
-        next.active = page < Math.min(payload.value(), WorkshopPayload.CHAPTERS - 1);
+        next.active = page < Math.min(payload.value(), payload.total() - 1);
         reveal.setMessage(label(hint ? "hint.hide" : "hint.show"));
     }
 
