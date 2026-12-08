@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.inventory.LoomMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -118,11 +119,33 @@ final class EscapeRoomPlaytest {
                     frame -> frame.getTags().contains(WorkshopGuideMaps.TILE_TAG));
             require(tiles.size() == GUIDE_PANELS * 4 && tiles.stream().allMatch(frame -> frame.getItem().has(DataComponents.MAP_ID)),
                     "The six workshop guides need four filled map tiles each");
+            require(level.getBlockEntity(WELCOME_PLAQUE) instanceof WorkshopPlaqueEntity plaque
+                            && plaque.lines().getFirst().equals("IONA'S WORKSHOP"),
+                    "The welcome plaque needs a saved inscription");
+            require(level.getBlockState(PRACTICE_LOOM).is(WalkingLoom.SHUTTLE_LOOM)
+                            && level.getBlockState(SPOOL_LOCK.north().below()).is(WalkingLoom.START_TILE)
+                            && level.getBlockState(REPAIR_SOCKET).is(WalkingLoom.CAP_SOCKET)
+                            && level.isEmptyBlock(REPAIR_SOCKET.above(2)),
+                    "The practice stations need the new workshop blocks");
+            var player = game.getPlayerList().getPlayers().getFirst();
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            click(player, WELCOME_PLAQUE, Direction.SOUTH);
         });
+        captureScreen(context, "IONA'S WORKSHOP", "workshop-brass-plaque");
         server.runCommand("tp @p 4.5 64 46 90 8");
         context.waitFor(client -> client.player.getBlockX() == 4 && client.player.getBlockZ() == 46);
         context.waitTicks(16);
         context.takeScreenshot("workshop-bench-map");
+
+        server.runCommand("tp @p 9.5 64 41.5 -45 5");
+        context.waitFor(client -> client.player.getBlockX() == 9 && client.player.getBlockZ() == 41);
+        context.runOnClient(client -> client.options.hideGui = true);
+        try {
+            context.waitTicks(10);
+            context.takeScreenshot("workshop-custom-blocks");
+        } finally {
+            context.runOnClient(client -> client.options.hideGui = false);
+        }
 
         server.runOnServer(game -> {
             var player = game.getPlayerList().getPlayers().getFirst();
@@ -133,6 +156,12 @@ final class EscapeRoomPlaytest {
             require(level.getBlockState(LEVER).getValue(LeverBlock.POWERED), "The practice lever did not switch on");
             require(level.hasNeighborSignal(FIRST_GATE.above()) && !isOpen(level, FIRST_GATE),
                     "The practice gate should stay shut beside the powered lever");
+
+            move(player, PRACTICE_LOOM.west());
+            click(player, PRACTICE_LOOM, Direction.WEST);
+            require(player.containerMenu instanceof LoomMenu menu && menu.stillValid(player),
+                    "The Shuttle Loom should support the regular banner menu");
+            player.closeContainer();
 
             recordAndWeave(player, BENCH_SUPPLIES, 0, 2, PRACTICE_RECORD, PRACTICE_LOOM, FIRST);
             var ordinaryBanner = player.getMainHandItem().copy();

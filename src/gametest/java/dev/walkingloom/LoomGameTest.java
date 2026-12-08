@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
@@ -112,6 +113,31 @@ public final class LoomGameTest {
             assertDoorOpen(test, false);
             test.succeed();
         });
+    }
+
+    @GameTest
+    public void brassPlaqueKeepsItsInscriptionWhenMoved(GameTestHelper test) {
+        floor(test);
+        ServerPlayer player = test.makeMockServerPlayerInLevel();
+        BlockPos first = new BlockPos(4, 2, 4);
+        BlockPos second = first.east();
+        var engraved = List.of("Weaver's practice");
+        var namedPlate = new ItemStack(WalkingLoom.BRASS_PLAQUE_ITEM);
+        namedPlate.set(DataComponents.CUSTOM_NAME, Component.literal(engraved.getFirst()));
+        move(test, player, first.south());
+        player.setItemInHand(InteractionHand.MAIN_HAND, namedPlate);
+        click(test, player, first.below(), Direction.UP);
+        var plaque = test.getBlockEntity(first, WorkshopPlaqueEntity.class);
+        test.assertValueEqual(plaque.lines(), engraved, "anvil name as the plaque inscription");
+        test.getLevel().destroyBlock(test.absolutePos(first), true);
+        var recovered = test.getEntities(EntityType.ITEM).stream().map(ItemEntity::getItem)
+                .filter(stack -> stack.is(WalkingLoom.BRASS_PLAQUE_ITEM)).findFirst().orElseThrow().copy();
+        test.assertValueEqual(recovered.get(WalkingLoom.PLAQUE_LINES), engraved, "inscription on the dropped plaque");
+        player.setItemInHand(InteractionHand.MAIN_HAND, recovered);
+        click(test, player, second.below(), Direction.UP);
+        test.assertValueEqual(test.getBlockEntity(second, WorkshopPlaqueEntity.class).lines(), engraved, "replaced plaque inscription");
+        remove(test, player);
+        test.succeed();
     }
 
     private static void assertDoorOpen(GameTestHelper test, boolean opened) {

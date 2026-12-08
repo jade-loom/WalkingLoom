@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:loom",
+    "minecraft:copper_ingot",
+    "minecraft:cyan_wool"
+  ],
+  "result": {
+    "id": "walkingloom:shuttle_loom",
+    "count": 1
+  }
+}

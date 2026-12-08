@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 
@@ -33,6 +34,7 @@ final class FirstRoomWorkshop {
     static final BlockPos SECOND_GATE = new BlockPos(8, FEET, 23);
     static final BlockPos REPAIR_SUPPLIES = new BlockPos(12, FEET, 21);
     static final BlockPos REPAIR_SOCKET = new BlockPos(10, FEET - 1, 20);
+    static final BlockPos WELCOME_PLAQUE = new BlockPos(8, FEET, 45);
     static final Route PRACTICE_REFERENCE = flatRoute(0, -1, 0, -2, 1, -2, 2, -2, 2, -3);
     static final Route PRACTICE_MATCH = flatRoute(0, -1, 0, -2, 1, -2, 2, -2, 3, -2);
     static final Route PRACTICE_WRONG = flatRoute(0, -1, 0, -2, -1, -2, -2, -2, -2, -1);
@@ -46,27 +48,48 @@ final class FirstRoomWorkshop {
         fill(level, new BlockPos(0, FEET, 50), new BlockPos(16, FEET + 5, 50), Blocks.POLISHED_ANDESITE);
         for (int x : List.of(0, 16)) {
             fill(level, new BlockPos(x, FEET, 17), new BlockPos(x, FEET + 5, 49), Blocks.POLISHED_ANDESITE);
-            fill(level, new BlockPos(x, FEET + 3, 17), new BlockPos(x, FEET + 3, 49), Blocks.WAXED_CUT_COPPER);
+            fill(level, new BlockPos(x, FEET + 3, 17), new BlockPos(x, FEET + 3, 49), WalkingLoom.WOVEN_PANEL);
+        }
+        for (int z : List.of(19, 28, 36, 42, 48)) {
+            for (int x : List.of(1, 15)) {
+                if (z == 19 || z == 48) {
+                    level.setBlockAndUpdate(new BlockPos(x, FEET + 3, z), WalkingLoom.BOBBIN_LAMP.defaultBlockState());
+                } else {
+                    level.setBlockAndUpdate(new BlockPos(x, FEET + 3, z), Blocks.STRIPPED_DARK_OAK_WOOD.defaultBlockState());
+                }
+            }
         }
         for (int z : List.of(18, 22, 27, 31, 35, 40, 44, 48)) {
-            fill(level, new BlockPos(3, FEET + 6, z), new BlockPos(13, FEET + 6, z), Blocks.OCHRE_FROGLIGHT);
+            fill(level, new BlockPos(3, FEET + 6, z), new BlockPos(13, FEET + 6, z), WalkingLoom.WOVEN_PANEL);
+            for (int x : List.of(4, 8, 12)) {
+                level.setBlockAndUpdate(new BlockPos(x, FEET + 6, z), WalkingLoom.BOBBIN_LAMP.defaultBlockState());
+            }
         }
         fill(level, new BlockPos(6, FEET, 16), new BlockPos(10, FEET + 3, 16), Blocks.AIR);
         for (var gate : List.of(FIRST_GATE, SECOND_GATE)) {
             int z = gate.getZ();
             fill(level, new BlockPos(1, FEET, z), new BlockPos(15, FEET + 5, z), Blocks.POLISHED_ANDESITE);
             fill(level, new BlockPos(6, FEET, z), new BlockPos(10, FEET + 3, z), Blocks.WAXED_CUT_COPPER);
+            fill(level, new BlockPos(6, FEET + 3, z), new BlockPos(10, FEET + 3, z), WalkingLoom.WOVEN_PANEL);
+            level.setBlockAndUpdate(gate.above(3), WalkingLoom.BOBBIN_LAMP.defaultBlockState());
         }
 
         markTrack(level, PRACTICE_RECORD, FIRST, Blocks.GOLD_BLOCK, Blocks.ORANGE_CONCRETE);
-        markTrack(level, SPOOL_LOCK.north(), FIRST, Blocks.CYAN_CONCRETE, Blocks.YELLOW_TERRACOTTA);
-        markTrack(level, BOUND.north(), PRACTICE_MATCH, Blocks.CYAN_CONCRETE, Blocks.LIGHT_BLUE_TERRACOTTA);
-        level.setBlockAndUpdate(PRACTICE_LOOM, Blocks.LOOM.defaultBlockState());
-        level.setBlockAndUpdate(REPAIR_SOCKET, Blocks.GOLD_BLOCK.defaultBlockState());
-        sign(level, new BlockPos(8, FEET, 45), "IONA'S WORKSHOP", "Read both maps", "before weaving.");
-        sign(level, new BlockPos(13, FEET + 1, 43), "BENCH SUPPLIES");
-        sign(level, new BlockPos(13, FEET + 1, 32), "KEY TEST SUPPLIES");
-        sign(level, new BlockPos(12, FEET + 1, 21), "REPAIR SUPPLIES");
+        markTrack(level, SPOOL_LOCK.north(), FIRST, WalkingLoom.START_TILE, Blocks.YELLOW_TERRACOTTA);
+        markTrack(level, BOUND.north(), PRACTICE_MATCH, WalkingLoom.START_TILE, Blocks.LIGHT_BLUE_TERRACOTTA);
+        level.setBlockAndUpdate(PRACTICE_LOOM, WalkingLoom.SHUTTLE_LOOM.defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        level.setBlockAndUpdate(REPAIR_SOCKET, WalkingLoom.CAP_SOCKET.defaultBlockState());
+        hangLamp(level, new BlockPos(13, FEET + 3, 44));
+        hangLamp(level, new BlockPos(12, FEET + 3, 32));
+        for (BlockPos rack : List.of(new BlockPos(2, FEET, 42), new BlockPos(14, FEET, 47),
+                new BlockPos(12, FEET, 30), new BlockPos(12, FEET, 19))) {
+            level.setBlockAndUpdate(rack, WalkingLoom.YARN_RACK.defaultBlockState());
+        }
+        plaque(level, WELCOME_PLAQUE, "IONA'S WORKSHOP", "Read the maps", "on both walls.");
+        plaque(level, new BlockPos(13, FEET + 1, 43), "BENCH SUPPLIES");
+        plaque(level, new BlockPos(13, FEET + 1, 32), "KEY TEST SUPPLIES");
+        plaque(level, new BlockPos(12, FEET + 1, 21), "REPAIR SUPPLIES");
 
         mountGuides(level);
         reset(level);
@@ -90,7 +113,7 @@ final class FirstRoomWorkshop {
         barrel(level, BOUND_SUPPLIES, shears(level, false), new ItemStack(WalkingLoom.LENS),
                 key(level, PRACTICE_MATCH, DyeColor.LIGHT_BLUE, "Practice key", false).copyWithCount(4),
                 key(level, PRACTICE_WRONG, DyeColor.RED, "Low-match key", false), shears(level, false));
-        barrel(level, REPAIR_SUPPLIES, repairSupplies(level));
+        barrel(level, REPAIR_SUPPLIES, repairSupplies(level, false));
     }
 
     private static void gate(ServerLevel level, BlockPos pos, BlockPos lock) {

@@ -4,6 +4,10 @@
     "walkingloom:route_lock",
     "walkingloom:bound_route_lock",
     "walkingloom:shuttle_seal",
-    "walkingloom:route_door"
+    "walkingloom:route_door",
+    "walkingloom:brass_plaque",
+    "walkingloom:bobbin_lamp",
+    "walkingloom:start_tile",
+    "walkingloom:cap_socket"
   ]
 }

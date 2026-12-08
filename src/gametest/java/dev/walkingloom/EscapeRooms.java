@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 import java.io.IOException;
@@ -133,51 +134,60 @@ final class EscapeRooms {
         fill(level, new BlockPos(0, FEET, 16), new BlockPos(16, FEET + 5, 16), Blocks.POLISHED_ANDESITE);
 
         for (Room room : ROOMS) {
-            buildRoom(level, room);
+            buildRoom(level, room, legacy);
         }
         for (int wall : List.of(0, 16)) {
             fill(level, new BlockPos(wall, FEET, -73), new BlockPos(wall, FEET + 5, -65), Blocks.POLISHED_BLACKSTONE_BRICKS);
         }
         fill(level, new BlockPos(0, FEET, -73), new BlockPos(16, FEET + 5, -73), Blocks.POLISHED_BLACKSTONE_BRICKS);
         fill(level, new BlockPos(5, FEET - 1, -72), new BlockPos(11, FEET - 1, -66), Blocks.GOLD_BLOCK);
-        fill(level, new BlockPos(5, FEET + 6, -71), new BlockPos(11, FEET + 6, -66), Blocks.OCHRE_FROGLIGHT);
+        fill(level, new BlockPos(5, FEET + 6, -71), new BlockPos(11, FEET + 6, -66),
+                legacy ? Blocks.OCHRE_FROGLIGHT : WalkingLoom.BOBBIN_LAMP);
         landingCrest(level);
-        sign(level, new BlockPos(8, FEET, -70), "KEEPER'S LANDING", "The last shuttle", "is home.");
+        label(level, legacy, new BlockPos(8, FEET, -70), "KEEPER'S LANDING", "The last shuttle", "is home.");
         level.setBlockAndUpdate(new BlockPos(8, FEET, 10), Blocks.WAXED_CHISELED_COPPER.defaultBlockState());
-        sign(level, new BlockPos(8, FEET + 1, 10), "THE LAST", "SHUTTLE", "Iona's workshop", legacy ? "5 escape rooms" : "Use your journal");
+        label(level, legacy, new BlockPos(8, FEET + 1, 10), "THE LAST SHUTTLE", "Iona's workshop",
+                legacy ? "5 escape rooms" : "Use your journal");
         if (!legacy) {
             barrel(level, new BlockPos(10, FEET, 12), journal());
         }
 
-        markTrack(level, ROOMS.getFirst().start(), FIRST, Blocks.CYAN_CONCRETE, Blocks.YELLOW_TERRACOTTA);
-        sign(level, new BlockPos(5, FEET, 13), "Stand on cyan", "Right-click", "the lock", "Walk gold tiles");
+        markTrack(level, ROOMS.getFirst().start(), FIRST,
+                legacy ? Blocks.CYAN_CONCRETE : WalkingLoom.START_TILE, Blocks.YELLOW_TERRACOTTA);
+        label(level, legacy, new BlockPos(5, FEET, 13), "Stand on cyan", "Right-click the lock", "Walk the gold tiles");
         for (Route.Cell cell : HIGH.positions()) {
             if (cell.y() > 0) {
                 level.setBlockAndUpdate(at(ROOMS.get(1).start(), cell).below(), Blocks.PRISMARINE_BRICKS.defaultBlockState());
             }
         }
-        sign(level, new BlockPos(7, FEET, -3), "Read the banner", "Green: jump up", "Stand on cyan", "Click the lock");
+        label(level, legacy, new BlockPos(7, FEET, -3), "Read the banner", "Green means jump", "Stand on cyan", "Click the lock");
 
-        level.setBlockAndUpdate(LOOM, Blocks.LOOM.defaultBlockState());
+        level.setBlockAndUpdate(LOOM, legacy ? Blocks.LOOM.defaultBlockState()
+                : WalkingLoom.SHUTTLE_LOOM.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
         markTrack(level, RECORD_START, WEAVE, Blocks.GOLD_BLOCK, Blocks.ORANGE_CONCRETE);
-        sign(level, new BlockPos(9, FEET, -19), "Start on gold", "Use the shuttle", "Walk orange", "Use it again");
-        sign(level, new BlockPos(14, FEET, -22), "Shuttle in hand", "Banner: offhand", "Sneak + use", "the bench loom");
-        sign(level, new BlockPos(6, FEET, -19), "Sneak-place key", "on top of lock", "Stand on cyan", "Click the lock");
-        sign(level, new BlockPos(14, FEET, -18), "Wrong route?", "Sneak-use spool", "to clear it.");
-
-        display(level, REFERENCE_DISPLAY, REFERENCE, DyeColor.PURPLE, "REFERENCE", "1 move may differ");
-        display(level, REFERENCE_DISPLAY.west(3), MATCH, DyeColor.LIGHT_BLUE, "CANDIDATE A", "Read its route.");
-        display(level, REFERENCE_DISPLAY.east(3), REJECT, DyeColor.YELLOW, "CANDIDATE B", "Read its route.");
-        sign(level, new BlockPos(8, FEET, -36), "Compare routes", "Only one fits", "Shear red key", "Check the barrel");
-        sign(level, new BlockPos(6, FEET, -41), "Sneak-place key", "Stand on cyan", "Click the lock", "Walk key route");
+        label(level, legacy, new BlockPos(9, FEET, -19), "Start on gold", "Use the shuttle", "Walk orange", "Use it again");
+        label(level, legacy, new BlockPos(14, FEET, -22), "Shuttle in hand", "Banner in offhand", "Sneak-use the loom");
+        label(level, legacy, new BlockPos(6, FEET, -19), "Sneak-place key", "on top of lock", "Stand on cyan", "Click the lock");
+        label(level, legacy, new BlockPos(14, FEET, -18), "Wrong route?", "Sneak-use spool", "to clear it.");
         if (!legacy) {
-            sign(level, new BlockPos(12, FEET + 1, -36), "TENSION LENS", "Use on the lock", "to read the key");
+            hangLamp(level, new BlockPos(13, FEET + 3, -20));
+            level.setBlockAndUpdate(new BlockPos(14, FEET, -24), WalkingLoom.YARN_RACK.defaultBlockState());
+            level.setBlockAndUpdate(new BlockPos(11, FEET, -18), WalkingLoom.YARN_RACK.defaultBlockState());
+        }
+
+        display(level, legacy, REFERENCE_DISPLAY, REFERENCE, DyeColor.PURPLE, "REFERENCE", "1 move may differ");
+        display(level, legacy, REFERENCE_DISPLAY.west(3), MATCH, DyeColor.LIGHT_BLUE, "CANDIDATE A", "Read its route.");
+        display(level, legacy, REFERENCE_DISPLAY.east(3), REJECT, DyeColor.YELLOW, "CANDIDATE B", "Read its route.");
+        label(level, legacy, new BlockPos(8, FEET, -36), "Compare routes", "Only one fits", "Shear red key", "Check the barrel");
+        label(level, legacy, new BlockPos(6, FEET, -41), "Sneak-place key", "Stand on cyan", "Click the lock", "Walk key route");
+        if (!legacy) {
+            plaque(level, new BlockPos(12, FEET + 1, -36), "TENSION LENS", "Use on the lock", "to read the key");
         }
 
         for (BlockPos socket : List.of(FIRST_SOCKET, SECOND_SOCKET)) {
-            level.setBlockAndUpdate(socket, Blocks.GOLD_BLOCK.defaultBlockState());
+            level.setBlockAndUpdate(socket, (legacy ? Blocks.GOLD_BLOCK : WalkingLoom.CAP_SOCKET).defaultBlockState());
         }
-        sign(level, new BlockPos(10, FEET, -52), "East-facing lock", "Read its banner", "Cap gold blocks", "Start on cyan");
+        label(level, legacy, new BlockPos(10, FEET, -52), "East-facing lock", "Read its banner", "Cap the gold sockets", "Start on cyan");
 
         resetPuzzles(level, legacy);
         if (!legacy) {
@@ -208,7 +218,7 @@ final class EscapeRooms {
         }
     }
 
-    private static void buildRoom(ServerLevel level, Room room) {
+    private static void buildRoom(ServerLevel level, Room room, boolean legacy) {
         int north = room.exitZ;
         int south = north + 15;
         for (int wall : List.of(0, 16)) {
@@ -217,13 +227,18 @@ final class EscapeRooms {
             for (int z = north + 2; z < south; z += 5) {
                 int column = wall == 0 ? 1 : 15;
                 fill(level, new BlockPos(column, FEET, z), new BlockPos(column, FEET + 5, z), room.wall);
-                level.setBlockAndUpdate(new BlockPos(column, FEET + 3, z), room.light.defaultBlockState());
+                if (!legacy) {
+                    level.setBlockAndUpdate(new BlockPos(column, FEET + 2, z), WalkingLoom.WOVEN_PANEL.defaultBlockState());
+                }
+                level.setBlockAndUpdate(new BlockPos(column, FEET + 3, z),
+                        (legacy ? room.light : WalkingLoom.BOBBIN_LAMP).defaultBlockState());
             }
         }
         fill(level, new BlockPos(1, FEET, north), new BlockPos(15, FEET + 5, north), room.wall);
         fill(level, new BlockPos(6, FEET, north), new BlockPos(10, FEET + 3, north), room.trim);
         for (int z = north + 3; z < south; z += 4) {
-            fill(level, new BlockPos(6, FEET + 6, z), new BlockPos(10, FEET + 6, z), room.light);
+            fill(level, new BlockPos(6, FEET + 6, z), new BlockPos(10, FEET + 6, z),
+                    legacy ? room.light : WalkingLoom.BOBBIN_LAMP);
         }
         for (int z = north + 2; z < south; z += 2) {
             for (int x : List.of(2, 14)) {
@@ -234,7 +249,7 @@ final class EscapeRooms {
         fill(level, new BlockPos(1, FEET - 1, north + 1), new BlockPos(15, FEET - 1, north + 1), room.trim);
 
         level.setBlockAndUpdate(new BlockPos(11, FEET, north + 13), room.trim.defaultBlockState());
-        sign(level, new BlockPos(11, FEET + 1, north + 13), "ROOM " + room.number, room.name);
+        label(level, legacy, new BlockPos(11, FEET + 1, north + 13), "ROOM " + room.number, room.name);
     }
 
     private static void resetPuzzles(ServerLevel level, boolean legacy) {
@@ -254,11 +269,11 @@ final class EscapeRooms {
                 ((RouteDoorEntity) Objects.requireNonNull(level.getBlockEntity(room.door()))).link(room.lock(), true);
             }
         }
-        setupLock(level, ROOMS.get(0), FIRST, DyeColor.ORANGE, null);
-        setupLock(level, ROOMS.get(1), HIGH, DyeColor.CYAN, null);
-        setupLock(level, ROOMS.get(2), null, DyeColor.ORANGE, legacy ? null : WEAVE);
-        setupLock(level, ROOMS.get(3), REJECT, DyeColor.RED, legacy ? null : REFERENCE);
-        setupLock(level, ROOMS.get(4), EAST, DyeColor.BLUE, legacy ? null : EAST_REFERENCE);
+        setupLock(level, ROOMS.get(0), FIRST, DyeColor.ORANGE, null, legacy);
+        setupLock(level, ROOMS.get(1), HIGH, DyeColor.CYAN, null, legacy);
+        setupLock(level, ROOMS.get(2), null, DyeColor.ORANGE, legacy ? null : WEAVE, legacy);
+        setupLock(level, ROOMS.get(3), REJECT, DyeColor.RED, legacy ? null : REFERENCE, legacy);
+        setupLock(level, ROOMS.get(4), EAST, DyeColor.BLUE, legacy ? null : EAST_REFERENCE, legacy);
 
         for (BlockPos socket : List.of(FIRST_SOCKET, SECOND_SOCKET)) {
             level.setBlockAndUpdate(socket.above(), Blocks.AIR.defaultBlockState());
@@ -268,12 +283,12 @@ final class EscapeRooms {
         barrel(level, MATCH_BARREL, shears(level, legacy), key(level, MATCH, DyeColor.LIGHT_BLUE, "Candidate A", legacy),
                 key(level, REJECT, DyeColor.YELLOW, "Candidate B", legacy), legacy ? ItemStack.EMPTY : new ItemStack(WalkingLoom.LENS));
 
-        barrel(level, EAST_BARREL, repairSupplies(level));
+        barrel(level, EAST_BARREL, repairSupplies(level, legacy));
     }
 
-    static ItemStack[] repairSupplies(ServerLevel level) {
+    static ItemStack[] repairSupplies(ServerLevel level, boolean legacy) {
         ItemStack caps = new ItemStack(Items.SMOOTH_SANDSTONE, 2);
-        caps.set(DataComponents.CAN_PLACE_ON, predicate(level, Blocks.GOLD_BLOCK));
+        caps.set(DataComponents.CAN_PLACE_ON, predicate(level, legacy ? Blocks.GOLD_BLOCK : WalkingLoom.CAP_SOCKET));
         caps.set(DataComponents.CUSTOM_NAME, Component.literal("Stone caps · gold sockets"));
         ItemStack chisel = new ItemStack(Items.IRON_PICKAXE);
         chisel.set(DataComponents.CAN_BREAK, predicate(level, Blocks.SMOOTH_SANDSTONE));
@@ -281,9 +296,9 @@ final class EscapeRooms {
         return new ItemStack[]{caps, chisel};
     }
 
-    private static void setupLock(ServerLevel level, Room room, Route route, DyeColor dye, Route reference) {
+    private static void setupLock(ServerLevel level, Room room, Route route, DyeColor dye, Route reference, boolean legacy) {
         Block lock = reference == null ? WalkingLoom.LOCK : WalkingLoom.BOUND_LOCK;
-        level.setBlockAndUpdate(room.start().below(), Blocks.CYAN_CONCRETE.defaultBlockState());
+        level.setBlockAndUpdate(room.start().below(), (legacy ? Blocks.CYAN_CONCRETE : WalkingLoom.START_TILE).defaultBlockState());
         level.setBlockAndUpdate(room.lock(), lock.defaultBlockState().setValue(RouteLockBlock.FACING, room.facing));
         if (reference != null) {
             ((RouteLockEntity) Objects.requireNonNull(level.getBlockEntity(room.lock()))).bind(reference);
@@ -336,10 +351,11 @@ final class EscapeRooms {
         level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
     }
 
-    private static void display(ServerLevel level, BlockPos pos, Route route, DyeColor color, String title, String hint) {
+    private static void display(ServerLevel level, boolean legacy, BlockPos pos, Route route,
+                                DyeColor color, String title, String hint) {
         level.setBlockAndUpdate(pos, Blocks.AMETHYST_BLOCK.defaultBlockState());
         banner(level, pos.above(), route, color, Direction.SOUTH);
-        sign(level, pos.south(), title, hint);
+        label(level, legacy, pos.south(), title, hint);
     }
 
     static void markTrack(ServerLevel level, BlockPos start, Route route, Block origin, Block track) {
@@ -359,7 +375,11 @@ final class EscapeRooms {
         barrel.setChanged();
     }
 
-    static void sign(ServerLevel level, BlockPos pos, String... lines) {
+    private static void label(ServerLevel level, boolean legacy, BlockPos pos, String... lines) {
+        if (!legacy) {
+            plaque(level, pos, lines);
+            return;
+        }
         level.setBlockAndUpdate(pos, Blocks.SPRUCE_SIGN.defaultBlockState());
         var sign = (SignBlockEntity) Objects.requireNonNull(level.getBlockEntity(pos));
         sign.updateText(text -> {
@@ -369,6 +389,16 @@ final class EscapeRooms {
             return text.setColor(DyeColor.WHITE).setHasGlowingText(true);
         }, true);
         sign.setWaxed(true);
+    }
+
+    static void plaque(ServerLevel level, BlockPos pos, String... lines) {
+        level.setBlockAndUpdate(pos, WalkingLoom.BRASS_PLAQUE.defaultBlockState());
+        ((WorkshopPlaqueEntity) Objects.requireNonNull(level.getBlockEntity(pos))).inscribe(List.of(lines));
+    }
+
+    static void hangLamp(ServerLevel level, BlockPos pos) {
+        level.setBlockAndUpdate(pos, WalkingLoom.BOBBIN_LAMP.defaultBlockState());
+        fill(level, pos.above(), new BlockPos(pos.getX(), FEET + 5, pos.getZ()), Blocks.IRON_CHAIN);
     }
 
     static void fill(ServerLevel level, BlockPos first, BlockPos last, Block block) {
@@ -425,7 +455,7 @@ final class EscapeRooms {
             write(pack.resolve("data/" + PACK + "/item_modifier/place_cap.json"), """
                     {"function":"minecraft:set_components","components":{"minecraft:can_place_on":{
                       "blocks":"minecraft:gold_block"}}}
-                    """);
+                    """.replace("minecraft:gold_block", legacy ? "minecraft:gold_block" : "walkingloom:cap_socket"));
         } catch (IOException exception) {
             throw new UncheckedIOException(exception);
         }

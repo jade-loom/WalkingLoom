@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:stick",
+    "minecraft:cyan_wool",
+    "minecraft:orange_wool"
+  ],
+  "result": {
+    "id": "walkingloom:yarn_rack"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:copper_ingot",
+    "minecraft:cyan_terracotta"
+  ],
+  "result": {
+    "id": "walkingloom:start_tile",
+    "count": 1
+  }
+}

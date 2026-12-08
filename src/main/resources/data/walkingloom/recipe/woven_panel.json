@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:copper_ingot",
+    "minecraft:cyan_wool"
+  ],
+  "result": {
+    "id": "walkingloom:woven_panel",
+    "count": 4
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "walkingloom:block/shuttle_loom_top",
+    "front": "walkingloom:block/shuttle_loom_front",
+    "side": "walkingloom:block/shuttle_loom_side"
+  }
+}

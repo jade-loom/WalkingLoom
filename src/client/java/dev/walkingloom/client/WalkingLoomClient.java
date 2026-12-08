@@ -1,5 +1,6 @@
 package dev.walkingloom.client;
 
+import dev.walkingloom.PlaquePayload;
 import dev.walkingloom.RouteViewerPayload;
 import dev.walkingloom.WalkingLoom;
 import dev.walkingloom.WorkshopPayload;
@@ -15,6 +16,7 @@ public final class WalkingLoomClient implements ClientModInitializer {
     public void onInitializeClient() {
         RouteWorldPreview preview = new RouteWorldPreview();
         BlockEntityRenderers.register(WalkingLoom.BANNER_ENTITY, RouteBannerRenderer::new);
+        BlockEntityRenderers.register(WalkingLoom.PLAQUE_ENTITY, WorkshopPlaqueRenderer::new);
         WorldRenderEvents.END_EXTRACTION.register(preview::extract);
         WorldRenderEvents.BEFORE_TRANSLUCENT.register(RouteWorldPreview::render);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> preview.clear());
@@ -35,6 +37,11 @@ public final class WalkingLoomClient implements ClientModInitializer {
                         "workshop.walkingloom.chapter." + payload.value() + ".seal"), false);
             } else {
                 client.setScreen(new WorkshopScreen(payload));
+            }
+        });
+        ClientPlayNetworking.registerGlobalReceiver(PlaquePayload.TYPE, (payload, context) -> {
+            if (!payload.lines().isEmpty()) {
+                context.client().setScreen(new WorkshopPlaqueScreen(payload));
             }
         });
     }

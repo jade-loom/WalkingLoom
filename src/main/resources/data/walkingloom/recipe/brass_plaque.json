@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "#minecraft:signs",
+    "minecraft:copper_ingot"
+  ],
+  "result": {
+    "id": "walkingloom:brass_plaque",
+    "count": 1
+  }
+}

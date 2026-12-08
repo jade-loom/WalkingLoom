@@ -2,6 +2,12 @@
 
 The releases include separate mod JAR and world ZIP downloads. The Classic world for 1.0–1.1 uses regular Route Locks so the five-room course can run with those original builds. The 1.2 world has Bound Route Locks. The journal and other workshop tools appear from 1.3 onward.
 
+## 1.5.0
+
+- Replaced the campaign signs with readable Brass Plaques. Right-click a plaque to open a large-print view, or name a blank plaque at an anvil to put it in your own build.
+- Added animated Shuttle Looms and Bobbin Lamps, Woven Panels, Yarn Racks, Route Start Tiles, and Cap Sockets.
+- Furnished the practice workshop and all five rooms with the new blocks. The route puzzles and six written map guides are retained.
+
 ## 1.4.1
 
 - Expanded Room 1 into Iona’s practice workshop with six written map panels.
