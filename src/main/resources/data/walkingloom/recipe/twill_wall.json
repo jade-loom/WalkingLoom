@@ -3,7 +3,8 @@
   "category": "building",
   "ingredients": [
     "minecraft:cyan_wool",
-    "minecraft:copper_ingot"
+    "minecraft:copper_ingot",
+    "minecraft:string"
   ],
   "result": {
     "id": "walkingloom:twill_wall",

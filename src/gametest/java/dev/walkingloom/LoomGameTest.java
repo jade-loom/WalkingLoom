@@ -14,6 +14,8 @@ import net.minecraft.world.inventory.LoomMenu;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -39,6 +41,23 @@ public final class LoomGameTest {
             new Route.Cell(2, 0, -1), new Route.Cell(2, 0, -2),
             new Route.Cell(1, 0, -2), new Route.Cell(0, 0, -2),
             new Route.Cell(0, 0, -1), Route.Cell.ORIGIN);
+
+    @GameTest
+    public void twillAndWovenPanelCraftSeparately(GameTestHelper test) {
+        var cyanWool = new ItemStack(Blocks.CYAN_WOOL);
+        var copper = new ItemStack(Items.COPPER_INGOT);
+        var panel = CraftingInput.of(2, 1, List.of(cyanWool, copper));
+        var twill = CraftingInput.of(3, 1, List.of(cyanWool, copper, new ItemStack(Items.STRING)));
+        var level = test.getLevel();
+        var recipes = level.getServer().getRecipeManager();
+        var panelResult = recipes.getRecipeFor(RecipeType.CRAFTING, panel, level).orElseThrow().value().assemble(panel, level.registryAccess());
+        var twillResult = recipes.getRecipeFor(RecipeType.CRAFTING, twill, level).orElseThrow().value().assemble(twill, level.registryAccess());
+        test.assertTrue(panelResult.is(WalkingLoom.WOVEN_PANEL_ITEM) && panelResult.getCount() == 4,
+                "cyan wool and copper should produce four Woven Panels");
+        test.assertTrue(twillResult.is(WalkingLoom.TWILL_WALL.asItem()) && twillResult.getCount() == 4,
+                "adding string should produce four Twill Walls");
+        test.succeed();
+    }
 
     @GameTest
     public void yarnRackCollidesWithinItsFrame(GameTestHelper test) {

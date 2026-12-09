@@ -2,6 +2,12 @@
 
 The releases include separate mod JAR and world ZIP downloads. The Classic world for 1.0–1.1 uses regular Route Locks so the five-room course can run with those original builds. The 1.2 world has Bound Route Locks. The journal and other workshop tools appear from 1.3 onward.
 
+## 1.7.5
+
+- Removed the supply barrels from The Last Shuttle and updated the signs to point to room kits.
+- The final relay issues its Reverse Bobbin automatically after you cross the timed door.
+- Twill Wall now takes one string along with cyan wool and copper, giving it a distinct recipe from Woven Panel.
+
 ## 1.7.4
 
 - Added hover descriptions for every Walking Loom item and block, plus usage notes for the campaign’s stone caps and chisel.

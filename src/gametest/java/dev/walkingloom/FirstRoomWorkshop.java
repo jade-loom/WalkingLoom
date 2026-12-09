@@ -25,14 +25,11 @@ final class FirstRoomWorkshop {
     static final BlockPos SPAWN = new BlockPos(8, FEET, 48);
     static final BlockPos PRACTICE_RECORD = new BlockPos(10, FEET, 47);
     static final BlockPos PRACTICE_LOOM = new BlockPos(14, FEET, 46);
-    static final BlockPos BENCH_SUPPLIES = new BlockPos(13, FEET, 43);
     static final BlockPos SPOOL_LOCK = new BlockPos(5, FEET, 44);
     static final BlockPos FIRST_GATE = new BlockPos(8, FEET, 38);
     static final BlockPos LEVER = new BlockPos(9, FEET + 1, 39);
     static final BlockPos BOUND = new BlockPos(5, FEET, 32);
-    static final BlockPos BOUND_SUPPLIES = new BlockPos(13, FEET, 32);
     static final BlockPos SECOND_GATE = new BlockPos(8, FEET, 23);
-    static final BlockPos REPAIR_SUPPLIES = new BlockPos(12, FEET, 21);
     static final BlockPos REPAIR_SOCKET = new BlockPos(10, FEET - 1, 20);
     static final BlockPos WELCOME_PLAQUE = new BlockPos(8, FEET, 45);
     static final Route PRACTICE_REFERENCE = flatRoute(0, -1, 0, -2, 1, -2, 2, -2, 2, -3);
@@ -68,9 +65,6 @@ final class FirstRoomWorkshop {
             level.setBlockAndUpdate(rack, WalkingLoom.YARN_RACK.defaultBlockState());
         }
         plaque(level, WELCOME_PLAQUE, "IONA'S WORKSHOP", "Read the maps", "on both walls.");
-        plaque(level, new BlockPos(13, FEET + 1, 43), "BENCH SUPPLIES");
-        plaque(level, new BlockPos(13, FEET + 1, 32), "KEY TEST SUPPLIES");
-        plaque(level, new BlockPos(12, FEET + 1, 21), "REPAIR SUPPLIES");
 
         mountGuides(level);
         reset(level);
@@ -89,12 +83,6 @@ final class FirstRoomWorkshop {
         level.setBlockAndUpdate(LEVER, Blocks.LEVER.defaultBlockState().setValue(LeverBlock.FACE, AttachFace.WALL)
                 .setValue(LeverBlock.FACING, Direction.SOUTH));
         level.setBlockAndUpdate(REPAIR_SOCKET.above(), Blocks.AIR.defaultBlockState());
-        var kits = practiceKits(level);
-        barrel(level, BENCH_SUPPLIES, kits.get(1).toArray(ItemStack[]::new));
-        List<ItemStack> bound = kits.get(2);
-        barrel(level, BOUND_SUPPLIES, bound.get(0), bound.get(1), bound.get(2),
-                key(level, PRACTICE_WRONG, DyeColor.RED, "Low-match key", false), shears(level, false));
-        barrel(level, REPAIR_SUPPLIES, kits.get(3).toArray(ItemStack[]::new));
     }
 
     static List<List<ItemStack>> practiceKits(ServerLevel level) {

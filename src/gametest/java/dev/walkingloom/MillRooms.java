@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LeverBlock;
@@ -19,8 +18,6 @@ import static dev.walkingloom.EscapeRooms.*;
 
 final class MillRooms {
     static final List<BlockPos> BRIDGES = List.of(new BlockPos(7, FEET - 1, -71), new BlockPos(7, FEET - 1, -72));
-    static final BlockPos BOBBIN_BARREL = new BlockPos(12, FEET, -84);
-    static final BlockPos RELAY_BARREL = new BlockPos(12, FEET, -105);
     static final BlockPos RELAY_LOCK = new BlockPos(12, FEET, -98);
     static final BlockPos RELAY_DOOR = new BlockPos(8, FEET, -100);
     static final Route RELAY = relayRoute();
@@ -38,7 +35,7 @@ final class MillRooms {
 
     static void build(ServerLevel level) {
         plaque(level, new BlockPos(10, FEET, -68), "TENSION BRIDGE", "Floor plates and controls");
-        plaque(level, new BlockPos(10, FEET, -84), "WINDING STATION", "Bobbin supplies");
+        plaque(level, new BlockPos(10, FEET, -84), "WINDING STATION", "Check your hotbar");
         plaque(level, new BlockPos(8, FEET, -97), "SHUTTLE RELAY", "Timed gate");
         plaque(level, new BlockPos(9, FEET, -103), "FINAL PATTERN", "Keeper's landing ahead");
         fill(level, new BlockPos(1, FEET, -100), new BlockPos(15, FEET + 5, -100), WalkingLoom.LINEN_PLASTER);
@@ -69,8 +66,6 @@ final class MillRooms {
         setupLock(level, ROOMS.get(5), FIRST, DyeColor.ORANGE, null, false);
         setupLock(level, ROOMS.get(6), MATCH.reversed().orElseThrow(), DyeColor.CYAN, MATCH, false);
         setupLock(level, ROOMS.get(7), FINALE.reversed().orElseThrow(), DyeColor.PURPLE, FINALE, false);
-        barrel(level, BOBBIN_BARREL, new ItemStack(WalkingLoom.REVERSE_BOBBIN));
-        barrel(level, RELAY_BARREL, new ItemStack(WalkingLoom.REVERSE_BOBBIN));
 
         level.setBlockAndUpdate(RELAY_LOCK, WalkingLoom.LOCK.defaultBlockState());
         banner(level, RELAY_LOCK.above(), RELAY, DyeColor.YELLOW, Direction.NORTH);

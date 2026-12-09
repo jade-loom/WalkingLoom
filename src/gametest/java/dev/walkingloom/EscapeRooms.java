@@ -30,6 +30,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 final class EscapeRooms {
     private static final String WORLD_NAME = "The Last Shuttle - Walking Loom";
@@ -165,10 +166,6 @@ final class EscapeRooms {
         level.setBlockAndUpdate(new BlockPos(8, FEET, 10), Blocks.WAXED_CHISELED_COPPER.defaultBlockState());
         label(level, legacy, new BlockPos(8, FEET + 1, 10), "THE LAST SHUTTLE", "Iona's workshop",
                 legacy ? "5 escape rooms" : "Use your journal");
-        if (!legacy) {
-            barrel(level, new BlockPos(10, FEET, 12), journal());
-        }
-
         markTrack(level, ROOMS.getFirst().start(), FIRST,
                 legacy ? Blocks.CYAN_CONCRETE : WalkingLoom.START_TILE, Blocks.YELLOW_TERRACOTTA);
         label(level, legacy, new BlockPos(5, FEET, 13), "Stand on cyan", "Right-click the lock", "Walk the gold tiles");
@@ -195,10 +192,11 @@ final class EscapeRooms {
         display(level, legacy, REFERENCE_DISPLAY, REFERENCE, DyeColor.PURPLE, "REFERENCE", "1 move may differ");
         display(level, legacy, REFERENCE_DISPLAY.west(3), MATCH, DyeColor.LIGHT_BLUE, "CANDIDATE A", "Read its route.");
         display(level, legacy, REFERENCE_DISPLAY.east(3), REJECT, DyeColor.YELLOW, "CANDIDATE B", "Read its route.");
-        label(level, legacy, new BlockPos(8, FEET, -36), "Compare routes", "Only one fits", "Shear red key", "Check the barrel");
+        label(level, legacy, new BlockPos(8, FEET, -36), "Compare routes", "Only one fits", "Shear red key",
+                legacy ? "Check the barrel" : "Check your hotbar");
         label(level, legacy, new BlockPos(6, FEET, -41), "Sneak-place key", "Stand on cyan", "Click the lock", "Walk key route");
         if (!legacy) {
-            plaque(level, new BlockPos(12, FEET + 1, -36), "TENSION LENS", "Use on the lock", "to read the key");
+            plaque(level, new BlockPos(12, FEET, -36), "TENSION LENS", "Use on the lock", "to read the key");
         }
 
         for (BlockPos socket : List.of(FIRST_SOCKET, SECOND_SOCKET)) {
@@ -305,20 +303,25 @@ final class EscapeRooms {
         ItemStack[] comparison = {shears(level, legacy), key(level, MATCH, DyeColor.LIGHT_BLUE, "Candidate A", legacy),
                 key(level, REJECT, DyeColor.YELLOW, "Candidate B", legacy), legacy ? ItemStack.EMPTY : new ItemStack(WalkingLoom.LENS)};
         ItemStack[] repairs = repairSupplies(level, legacy);
-        barrel(level, WEAVE_BARREL, weaving);
-        barrel(level, MATCH_BARREL, comparison);
-        barrel(level, EAST_BARREL, repairs);
-
-        if (!legacy) {
+        if (legacy) {
+            barrel(level, WEAVE_BARREL, weaving);
+            barrel(level, MATCH_BARREL, comparison);
+            barrel(level, EAST_BARREL, repairs);
+        } else {
             MillRooms.reset(level);
             List<ItemStack> reverseKit = List.of(new ItemStack(WalkingLoom.REVERSE_BOBBIN));
             List<List<ItemStack>> kits = List.of(List.of(), List.of(), List.of(weaving), List.of(comparison),
-                    List.of(repairs), List.of(), reverseKit, reverseKit);
+                    List.of(repairs), List.of(), reverseKit, List.of());
             List<BlockPos> seals = ROOMS.stream().map(Room::latch).toList();
             for (int i = 0; i < kits.size(); i++) {
-                var roomKits = i == 0 ? FirstRoomWorkshop.practiceKits(level) : List.of(kits.get(i));
-                ((ShuttleSealEntity) Objects.requireNonNull(level.getBlockEntity(seals.get(i))))
-                        .setLoadout(new RoomLoadout(seals, roomKits));
+                var seal = (ShuttleSealEntity) Objects.requireNonNull(level.getBlockEntity(seals.get(i)));
+                if (i == kits.size() - 1) {
+                    seal.setLoadout(new RoomLoadout(seals, List.of(kits.get(i), reverseKit),
+                            Optional.of(MillRooms.RELAY_DOOR.getZ())));
+                } else {
+                    var roomKits = i == 0 ? FirstRoomWorkshop.practiceKits(level) : List.of(kits.get(i));
+                    seal.setLoadout(new RoomLoadout(seals, roomKits));
+                }
             }
         }
     }
