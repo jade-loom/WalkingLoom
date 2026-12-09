@@ -2,6 +2,15 @@
 
 The releases include separate mod JAR and world ZIP downloads. The Classic world for 1.0–1.1 uses regular Route Locks so the five-room course can run with those original builds. The 1.2 world has Bound Route Locks. The journal and other workshop tools appear from 1.3 onward.
 
+## 1.7.2
+
+- Gave the Yarn Rack its own wood texture and matched the texture scale to the shelves, posts, and yarn bundles.
+- Added collision around the Yarn Rack’s frame.
+- Clarified how to swap banner keys at the second practice gate.
+- Mounted banners now show their floor guide even when the Bound Route Lock rejects their pattern.
+- The journal opens to the current room, gives all three practice stations their own hint timers, and displays shorter objectives for the eight main rooms.
+- Explained how Iona’s Shuttle makes Bound Route Lock keys in Adventure Mode.
+
 ## 1.7.1
 
 - Fixed flickering along the Yarn Rack’s shelves and top edges when viewed up close.

@@ -113,8 +113,7 @@ public final class RouteBannerBlock extends BaseEntityBlock {
             if (route != null) {
                 BlockPos below = pos.below();
                 BlockState stateBelow = level.getBlockState(below);
-                Optional<RouteViewerPayload.LockAnchor> lock = level.getBlockEntity(below) instanceof RouteLockEntity routeLock
-                        && routeLock.accepts(route)
+                Optional<RouteViewerPayload.LockAnchor> lock = WalkingLoom.isRouteLock(stateBelow)
                         ? Optional.of(new RouteViewerPayload.LockAnchor(below,
                                 RouteLockBlock.clockwiseTurns(stateBelow.getValue(RouteLockBlock.FACING)),
                                 level.getGameTime() + RouteViewerPayload.PREVIEW_TICKS))

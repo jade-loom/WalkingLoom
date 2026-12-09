@@ -216,6 +216,18 @@ public final class LoomClientTest implements FabricClientGameTest {
         require(doorOpen(server), "The paired lock did not open the wired door");
         showcase(context, server);
         context.takeScreenshot("bound-route-lock");
+
+        context.waitFor(client -> !client.level.getBlockState(LOCK).getValue(RouteLockBlock.POWERED), 70);
+        server.runOnServer(game -> ((RouteLockEntity) game.overworld().getBlockEntity(LOCK)).bind(EscapeRooms.FIRST));
+        long opened = previewFromMap(context, server, 10);
+        long visible = countGreenPixels(context.takeScreenshot("mismatched-route-preview"));
+        context.waitFor(client -> client.level.getGameTime() >= opened + 105, 120);
+        long expired = countGreenPixels(context.takeScreenshot("mismatched-route-expired"));
+        require(visible > expired + 100, "The mismatched banner did not highlight its raised route");
+        position(context, server, START, 0, 35);
+        click(context, LOCK, Direction.NORTH);
+        walk(context, START, true);
+        require(!powered(server) && !doorOpen(server), "The mismatched banner opened the door");
     }
 
     private static void checkWorldPreview(ClientGameTestContext context, TestServerContext server) {

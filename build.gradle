@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'dev.walkingloom'
-version = '1.7.1'
+version = '1.7.2'
 
 def isolatedClientTest = providers.gradleProperty('isolatedClientTest').isPresent()
 def createLockTestWorld = providers.gradleProperty('createLockTestWorld').isPresent()

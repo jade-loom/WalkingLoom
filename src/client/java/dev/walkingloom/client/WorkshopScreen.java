@@ -10,7 +10,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
@@ -32,6 +34,8 @@ final class WorkshopScreen extends Screen {
     private final WorkshopPayload payload;
     private final List<BlockPos> seals;
     private final ItemStack icon;
+    private final int practiceSection;
+    private final int lastPage;
     private int page;
     private boolean showingHints;
     private int revealedHint;
@@ -45,19 +49,35 @@ final class WorkshopScreen extends Screen {
     private Button reveal;
 
     WorkshopScreen(WorkshopPayload payload) {
-        this(payload, List.of());
+        this(payload, List.of(), null);
     }
 
-    WorkshopScreen(JournalPayload journal) {
-        this(new WorkshopPayload(WorkshopPayload.JOURNAL, journal.cleared(), journal.seals().size()), journal.seals());
+    WorkshopScreen(JournalPayload journal, @Nullable Player player) {
+        this(new WorkshopPayload(WorkshopPayload.JOURNAL, journal.cleared(), journal.seals().size()), journal.seals(), player);
     }
 
-    private WorkshopScreen(WorkshopPayload payload, List<BlockPos> seals) {
+    private WorkshopScreen(WorkshopPayload payload, List<BlockPos> seals, @Nullable Player player) {
         super(label(payload.typeId() == WorkshopPayload.JOURNAL ? "journal.title" : "gauge.title"));
         this.payload = payload;
         this.seals = seals;
         icon = new ItemStack(BuiltInRegistries.ITEM.getValue(isJournal() ? JOURNAL_ICON : GAUGE_ICON));
-        page = Math.max(0, Math.min(payload.value(), payload.total() - 1));
+        int nextRoom = Math.max(0, Math.min(payload.value(), payload.total() - 1));
+        practiceSection = player == null || seals.isEmpty() ? 0 : RoomHints.practiceSection(player, seals.getFirst());
+        if (practiceSection > 0) {
+            page = practiceSection - 1;
+            lastPage = page;
+        } else {
+            page = nextRoom;
+            if (player != null) {
+                for (int i = 0; i < seals.size(); i++) {
+                    if (RoomHints.inRoom(player, seals.get(i))) {
+                        page = i;
+                        break;
+                    }
+                }
+            }
+            lastPage = Math.max(page, nextRoom);
+        }
     }
 
     @Override
@@ -139,16 +159,17 @@ final class WorkshopScreen extends Screen {
         }
         int textX = leftEdge + 14;
         int textWidth = rightEdge - textX - 10;
-        int states = payload.total();
+        int states = practiceSection > 0 ? 3 : payload.total();
+        int cleared = practiceSection > 0 ? practiceSection - 1 : payload.value();
         for (int i = 0; i < states; i++) {
             int x = rightEdge - 10 - states * 10 + i * 10;
-            graphics.fill(x, pageTop + 11, x + 7, pageTop + 16, i < payload.value() ? 0xff247665 : PAPER_SHADE);
+            graphics.fill(x, pageTop + 11, x + 7, pageTop + 16, i < cleared ? 0xff247665 : PAPER_SHADE);
             if (i == page) {
                 graphics.renderOutline(x - 1, pageTop + 9, 9, 9, INK);
             }
         }
-        String chapter = "chapter." + (page + 1) + ".";
-        Component status = Component.translatable(TEXT + "journal.entry", page + 1);
+        String chapter = (practiceSection > 0 ? "practice." : "chapter.") + (page + 1) + ".";
+        Component status = Component.translatable(TEXT + (practiceSection > 0 ? "journal.practice" : "journal.entry"), page + 1);
         graphics.drawString(font, status, textX, pageTop + 10, SHADOW_INK, false);
         graphics.drawString(font, label(chapter + "title"), textX, pageTop + 25, INK, false);
         stitches(graphics, textX, rightEdge - 10, pageTop + 38, 0xffb69373);
@@ -162,7 +183,7 @@ final class WorkshopScreen extends Screen {
         }
         int detailY = compact ? pageTop + 46 : pageBottom - 48;
         graphics.fill(textX - 4, detailY - 5, rightEdge - 8, pageBottom - 6, PAPER_SHADE);
-        Component detail = payload.value() == states && page == states - 1 ? label("journal.complete")
+        Component detail = practiceSection == 0 && cleared == states && page == states - 1 ? label("journal.complete")
                 : label(chapter + "task");
         graphics.drawWordWrap(font, detail, textX, detailY, textWidth - 5, INK, false);
     }
@@ -180,13 +201,24 @@ final class WorkshopScreen extends Screen {
         Component text = revealedHint == 0 ? label("hint.description") : label(chapter + "hint." + revealedHint);
         graphics.drawWordWrap(font, text, x, y + 13, textWidth, INK, false);
         if (available < delays.size()) {
-            Component countdown = Component.translatable(TEXT + "hint.countdown", available + 1, delays.get(available) - elapsed);
+            Component countdown = Component.translatable(TEXT + (inSelectedRoom() ? "hint.countdown" : "hint.paused"),
+                    available + 1, delays.get(available) - elapsed);
             graphics.drawString(font, countdown, x, bottom - 15, COPPER, false);
         }
     }
 
     private int hintTime() {
-        return minecraft.player == null ? 0 : RoomHints.seconds(minecraft.player, seals.get(page));
+        if (minecraft.player == null) {
+            return 0;
+        }
+        return practiceSection > 0 ? RoomHints.seconds(minecraft.player, seals.getFirst(), page + 1)
+                : RoomHints.seconds(minecraft.player, seals.get(page));
+    }
+
+    private boolean inSelectedRoom() {
+        return minecraft.player != null && (practiceSection > 0
+                ? RoomHints.practiceSection(minecraft.player, seals.getFirst()) == page + 1
+                : RoomHints.inRoom(minecraft.player, seals.get(page)));
     }
 
     private void drawGauge(GuiGraphics graphics) {
@@ -246,7 +278,7 @@ final class WorkshopScreen extends Screen {
 
     private void updateButtons() {
         previous.active = page > 0;
-        next.active = page < Math.min(payload.value(), payload.total() - 1);
+        next.active = page < lastPage;
         if (toggleHints != null) {
             toggleHints.setMessage(label(showingHints ? "hint.close" : "hint.open"));
             var delays = RoomHints.UNLOCK_SECONDS;

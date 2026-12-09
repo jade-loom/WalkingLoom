@@ -45,6 +45,18 @@ final class EscapeRoomPlaytest {
         });
         captureScreen(context, "Route Banner", "last-shuttle-route-map");
         server.runOnServer(game -> complete(game.getPlayerList().getPlayers().getFirst(), first, FIRST));
+        if (!legacy) {
+            context.waitFor(client -> client.level.getBlockState(first.latch()).getValue(ShuttleSealBlock.SEALED), 40);
+            server.runCommand("tp @p 7.5 64 8.5 180 0");
+            context.waitFor(client -> RoomHints.inRoom(client.player, first.latch()), 40);
+            useJournal(server);
+            context.waitFor(client -> client.screen != null && client.screen.getTitle().getString().equals("Keeper’s Journal"), 40);
+            context.runOnClient(client -> {
+                require(!journalButton(client.screen, "‹").active && journalButton(client.screen, "›").active,
+                        "The journal skipped the occupied room after its seal was cleared");
+                client.screen.onClose();
+            });
+        }
         walkThroughDoor(context, server, first);
 
         Room high = ROOMS.get(1);
@@ -238,6 +250,17 @@ final class EscapeRoomPlaytest {
         });
         walkThroughGate(context, server, FIRST_GATE);
 
+        useJournal(server);
+        context.waitFor(client -> client.screen != null && client.screen.getTitle().getString().equals("Keeper’s Journal"), 40);
+        context.runOnClient(client -> {
+            require(journalButton(client.screen, "‹").active, "The second practice station did not open its own journal page");
+            press(journalButton(client.screen, "Hints"), client.screen);
+            require(!journalButton(client.screen, "Reveal hint 1").active, "The second practice station inherited the first timer");
+        });
+        context.takeScreenshot("workshop-second-station-journal");
+        context.waitFor(client -> RoomHints.seconds(client.player, ROOMS.getFirst().latch(), 2) > 0, 60);
+        context.runOnClient(client -> client.screen.onClose());
+
         server.runOnServer(game -> {
             var player = game.getPlayerList().getPlayers().getFirst();
             require(player.level().getBlockState(FIRST_GATE.west()).getValue(ShuttleSealBlock.SEALED),
@@ -300,13 +323,14 @@ final class EscapeRoomPlaytest {
 
         Room first = ROOMS.getFirst();
         Room second = ROOMS.get(1);
-        context.waitFor(client -> RoomHints.seconds(client.player, first.latch()) >= 1, 60);
+        context.waitFor(client -> RoomHints.seconds(client.player, first.latch(), 1) >= 1, 60);
         server.runOnServer(game -> {
             var player = game.getPlayerList().getPlayers().getFirst();
             for (int tick = 0; tick < 40; tick++) {
                 RoomHints.tick(player.level(), second.latch(), second.number());
             }
             require(RoomHints.seconds(player, second.latch()) == 0, "Room one advanced room two's hint timer");
+            require(RoomHints.seconds(player, first.latch()) == 0, "Practice advanced the first main room's hint timer");
         });
 
         for (int i = 0; i < RoomHints.UNLOCK_SECONDS.size(); i++) {
@@ -314,11 +338,11 @@ final class EscapeRoomPlaytest {
             int unlockTime = RoomHints.UNLOCK_SECONDS.get(i);
             server.runOnServer(game -> {
                 var player = game.getPlayerList().getPlayers().getFirst();
-                int remaining = unlockTime - RoomHints.seconds(player, first.latch());
+                int remaining = unlockTime - RoomHints.seconds(player, first.latch(), 1);
                 for (int tick = 0; tick < remaining * 20; tick++) {
                     RoomHints.tick(player.level(), first.latch(), first.number());
                 }
-                require(RoomHints.seconds(player, first.latch()) == unlockTime, "Hint timer missed its threshold");
+                require(RoomHints.seconds(player, first.latch(), 1) == unlockTime, "Hint timer missed its threshold");
             });
             String button = "Reveal hint " + hint;
             context.waitFor(client -> journalButton(client.screen, button).active, 40);

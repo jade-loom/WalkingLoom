@@ -40,6 +40,17 @@ public final class LoomGameTest {
             new Route.Cell(1, 0, -2), new Route.Cell(0, 0, -2),
             new Route.Cell(0, 0, -1), Route.Cell.ORIGIN);
 
+    @GameTest
+    public void yarnRackCollidesWithinItsFrame(GameTestHelper test) {
+        test.setBlock(RECORD_AT, WalkingLoom.YARN_RACK);
+        var collision = test.getBlockState(RECORD_AT).getCollisionShape(test.getLevel(), test.absolutePos(RECORD_AT));
+        test.assertTrue(!collision.isEmpty(), "the rack stops players walking through it");
+        var bounds = collision.bounds();
+        test.assertTrue(bounds.minZ == 3.0 / 16 && bounds.maxZ == 13.0 / 16 && bounds.maxY == 15.0 / 16,
+                "the rack stays inside the visible frame");
+        test.succeed();
+    }
+
     @GameTest(maxTicks = 80)
     public void recordsWeavesAndPowersAnIronDoor(GameTestHelper test) {
         floor(test);

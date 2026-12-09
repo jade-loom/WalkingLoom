@@ -102,8 +102,8 @@ public final class WalkingLoom implements ModInitializer {
                     .emissiveRendering((state, level, pos) -> true).sound(SoundType.LANTERN)));
     static final Block WOVEN_PANEL = block("woven_panel", new Block(
             blockProperties("woven_panel").strength(1.0F).sound(SoundType.WOOL)));
-    static final Block YARN_RACK = block("yarn_rack", new Block(
-            blockProperties("yarn_rack").strength(1.0F).sound(SoundType.WOOD).noCollision().noOcclusion()));
+    static final Block YARN_RACK = block("yarn_rack", new YarnRackBlock(
+            blockProperties("yarn_rack").strength(1.0F).sound(SoundType.WOOD).noOcclusion()));
     static final Block START_TILE = block("start_tile", new Block(
             blockProperties("start_tile").strength(1.5F).sound(SoundType.STONE)));
     static final Block CAP_SOCKET = block("cap_socket", new Block(

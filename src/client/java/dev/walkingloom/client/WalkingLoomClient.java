@@ -41,7 +41,7 @@ public final class WalkingLoomClient implements ClientModInitializer {
             }
         });
         ClientPlayNetworking.registerGlobalReceiver(JournalPayload.TYPE,
-                (payload, context) -> context.client().setScreen(new WorkshopScreen(payload)));
+                (payload, context) -> context.client().setScreen(new WorkshopScreen(payload, context.client().player)));
         ClientPlayNetworking.registerGlobalReceiver(PlaquePayload.TYPE, (payload, context) -> {
             if (!payload.lines().isEmpty()) {
                 context.client().setScreen(new WorkshopPlaqueScreen(payload));
