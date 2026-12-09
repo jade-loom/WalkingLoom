@@ -36,17 +36,6 @@ public final class LoomClientTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
-        if (Boolean.getBoolean("walkingloom.test.resumePlayerReplay")) {
-            context.runOnClient(client -> client.createWorldOpenFlows().openWorld("The Last Shuttle - Walking Loom", () -> {}));
-            context.waitFor(client -> client.player != null && client.level != null && client.player.onGround(), 250);
-            try {
-                new WorkshopPlayerPlaytest(context).resumeAtEastGate();
-            } finally {
-                context.runOnClient(client -> client.disconnectWithSavingScreen());
-                context.waitFor(client -> client.getSingleplayerServer() == null, 100);
-            }
-            return;
-        }
         if (Boolean.getBoolean("walkingloom.test.createEscapeRooms")) {
             EscapeRooms.create(context, Boolean.getBoolean("walkingloom.test.legacyEscapeRooms"));
             return;

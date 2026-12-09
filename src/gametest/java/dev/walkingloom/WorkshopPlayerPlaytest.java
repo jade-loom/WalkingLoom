@@ -110,18 +110,6 @@ final class WorkshopPlayerPlaytest {
         }
     }
 
-    void resumeAtEastGate() {
-        try {
-            section = "The East Gate";
-            cross(ROOMS.get(4).door());
-            System.out.println("PLAYER PLAYTEST: cleared " + section);
-            playMill();
-        } catch (RuntimeException | AssertionError failure) {
-            context.takeScreenshot("player-playtest-stopped");
-            throw new IllegalStateException("Player playtest stopped in " + section + " at " + feet(), failure);
-        }
-    }
-
     private void playMill() {
         section = "The Tension Bridge";
         for (BlockPos plate : MillRooms.BRIDGES) {
