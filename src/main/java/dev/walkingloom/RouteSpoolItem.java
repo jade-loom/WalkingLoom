@@ -41,10 +41,6 @@ final class RouteSpoolItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> lines, TooltipFlag flag) {
-        if (stack.is(WalkingLoom.WORKSHOP_SPOOL)) {
-            lines.accept(Component.translatable("tooltip.walkingloom.keeper_spool.adventure"));
-            lines.accept(Component.translatable("tooltip.walkingloom.keeper_spool.lock"));
-        }
         Route route = stack.get(WalkingLoom.ROUTE);
         if (route != null) {
             lines.accept(Component.translatable("tooltip.walkingloom.spool.recorded", route.size()));

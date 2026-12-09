@@ -83,7 +83,6 @@ final class SurveyLensItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> lines, TooltipFlag flag) {
-        lines.accept(Component.translatable("tooltip.walkingloom.lens.link"));
         GlobalPos selected = stack.get(WalkingLoom.SELECTED_LOCK);
         if (selected != null) {
             BlockPos pos = selected.pos();

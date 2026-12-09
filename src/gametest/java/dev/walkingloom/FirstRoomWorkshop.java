@@ -170,15 +170,12 @@ final class FirstRoomWorkshop {
                 "5. On cyan, with empty hands,",
                 "    right-click lock and walk.");
         map(level, 15, 19, Direction.WEST, "REPAIR BENCH", "Caps and chisel", copper,
-                "Find the cap and chisel.",
+                "Practice for the East Gate.",
                 "Put a cap on the gold socket.",
-                "Jump up onto the new step.",
+                "Jump onto the step you made.",
                 "",
-                "Step down and break the cap",
-                "with the chisel. Pick it up",
-                "and place it again.",
-                "",
-                "Try the main lock beyond here.");
+                "Break it with the cap chisel.",
+                "Pick it up and try again.");
     }
 
     private static void map(ServerLevel level, int x, int z, Direction facing, String station,

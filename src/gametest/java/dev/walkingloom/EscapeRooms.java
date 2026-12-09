@@ -14,6 +14,7 @@ import net.minecraft.world.item.AdventureModePredicate;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
@@ -109,7 +110,11 @@ final class EscapeRooms {
             }
             context.takeScreenshot("escape-room-1");
 
-            EscapeRoomPlaytest.verify(context, server, legacy);
+            if (Boolean.getBoolean("walkingloom.test.playerReplay")) {
+                new WorkshopPlayerPlaytest(context).play();
+            } else {
+                EscapeRoomPlaytest.verify(context, server, legacy);
+            }
             context.waitTicks(95);
             server.runOnServer(game -> {
                 for (Room room : rooms(legacy)) {
@@ -322,9 +327,11 @@ final class EscapeRooms {
         ItemStack caps = new ItemStack(Items.SMOOTH_SANDSTONE, 2);
         caps.set(DataComponents.CAN_PLACE_ON, predicate(level, legacy ? Blocks.GOLD_BLOCK : WalkingLoom.CAP_SOCKET));
         caps.set(DataComponents.CUSTOM_NAME, Component.literal("Stone caps · gold sockets"));
+        caps.set(DataComponents.LORE, new ItemLore(List.of(Component.translatable("guide.walkingloom.stone_cap"))));
         ItemStack chisel = new ItemStack(Items.IRON_PICKAXE);
         chisel.set(DataComponents.CAN_BREAK, predicate(level, Blocks.SMOOTH_SANDSTONE));
         chisel.set(DataComponents.CUSTOM_NAME, Component.literal("Cap chisel"));
+        chisel.set(DataComponents.LORE, new ItemLore(List.of(Component.translatable("guide.walkingloom.cap_chisel"))));
         return new ItemStack[]{caps, chisel};
     }
 

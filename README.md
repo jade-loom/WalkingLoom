@@ -4,7 +4,7 @@ Record a walk, weave it into a banner, and use that banner as the key to a redst
 
 **Minecraft Java Edition 1.21.11 · Fabric · Java 21**
 
-[Download the mod v1.7.3](https://github.com/jade-loom/WalkingLoom/releases/download/v1.7.3/walkingloom-1.7.3.jar) · [Download The Last Shuttle](https://github.com/jade-loom/WalkingLoom/releases/download/v1.7.3/the-last-shuttle-1.7.3.zip) · [All releases](https://github.com/jade-loom/WalkingLoom/releases)
+[Download the mod v1.7.4](https://github.com/jade-loom/WalkingLoom/releases/download/v1.7.4/walkingloom-1.7.4.jar) · [Download The Last Shuttle](https://github.com/jade-loom/WalkingLoom/releases/download/v1.7.4/the-last-shuttle-1.7.4.zip) · [All releases](https://github.com/jade-loom/WalkingLoom/releases)
 
 [How to weave](#record-weave-and-unlock) · [Survival recipes](#survival-recipes) · [Play the escape rooms](#play-the-last-shuttle)
 
@@ -17,6 +17,8 @@ Record a walk, weave it into a banner, and use that banner as the key to a redst
 3. Launch the Fabric profile with **Java 21**.
 
 ## Record, weave, and unlock
+
+Hover over a Walking Loom item or block in your inventory to see what it does and how to use it.
 
 1. **Record.** Stand on a full block and right-click with an empty Route Spool. Walk 4–64 steps, then right-click again to save. Move one horizontal block at a time. A step can climb or drop one block. Sneak-right-click with the spool to clear its route.
 2. **Weave.** Hold the recorded spool in your main hand and a plain banner in your offhand. Sneak-right-click a vanilla loom or a **Shuttle Loom** to weave your Route Banner. Use the Shuttle Loom normally to add decorative banner patterns.
@@ -46,7 +48,7 @@ Room 1 starts with hands-on lessons. Read the six wall-mounted map guides as you
 
 The map supplies the **Keeper’s Journal**, **Iona’s Shuttle**, and **Selvedge Shears** as you play. Iona’s Shuttle records a walk like a Route Spool. Banners woven with it can be mounted on **Bound Route Locks** in Adventure Mode. The **Shuttle Seals** light up as you clear rooms.
 
-Install the mod from the same release as the map. Extract the world folder into your Fabric profile’s `saves` folder, then open it in **Singleplayer**. [Download The Last Shuttle](https://github.com/jade-loom/WalkingLoom/releases/download/v1.7.3/the-last-shuttle-1.7.3.zip)
+Install the mod from the same release as the map. Extract the world folder into your Fabric profile’s `saves` folder, then open it in **Singleplayer**. [Download The Last Shuttle](https://github.com/jade-loom/WalkingLoom/releases/download/v1.7.4/the-last-shuttle-1.7.4.zip)
 
 Prefer to experiment in Creative? The lock gallery has both lock types, woven banners, and in-world guides. [Download the Creative lock gallery](https://github.com/jade-loom/WalkingLoom/releases/download/v1.2.0/walking-loom-creative-lock-gallery.zip)
 
