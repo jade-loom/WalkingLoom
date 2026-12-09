@@ -4,7 +4,7 @@ Record a walk, weave it into a banner, and use that banner as the key to a redst
 
 **Minecraft Java Edition 1.21.11 · Fabric · Java 21**
 
-[Download the mod v1.7.2](https://github.com/jade-loom/WalkingLoom/releases/download/v1.7.2/walkingloom-1.7.2.jar) · [Download The Last Shuttle](https://github.com/jade-loom/WalkingLoom/releases/download/v1.7.2/the-last-shuttle-1.7.2.zip) · [All releases](https://github.com/jade-loom/WalkingLoom/releases)
+[Download the mod v1.7.3](https://github.com/jade-loom/WalkingLoom/releases/download/v1.7.3/walkingloom-1.7.3.jar) · [Download The Last Shuttle](https://github.com/jade-loom/WalkingLoom/releases/download/v1.7.3/the-last-shuttle-1.7.3.zip) · [All releases](https://github.com/jade-loom/WalkingLoom/releases)
 
 [How to weave](#record-weave-and-unlock) · [Survival recipes](#survival-recipes) · [Play the escape rooms](#play-the-last-shuttle)
 
@@ -38,13 +38,15 @@ Use a **Reverse Bobbin** on a placed Route Banner to flip the route end to end. 
 
 Explore Iona’s workshop in an eight-room Adventure campaign. Learn to weave and use banners, then repair routes, unfold bridges, reverse woven patterns, and pass a timed relay gate.
 
+Entering a different room or practice station clears your inventory and gives you that puzzle’s supplies. Your **Keeper’s Journal** stays with you.
+
 The **Keeper’s Journal** opens to the room or practice station you’re in and gives you a short objective. Choose **Hints** for three clues, from a nudge to a walkthrough. They unlock after 30, 75, and 150 seconds spent in that area. Your timer pauses when you leave and resumes when you return.
 
 Room 1 starts with hands-on lessons. Read the six wall-mounted map guides as you weave a practice key, test a paired door, swap a banner with shears, and try the repair tools.
 
 The map supplies the **Keeper’s Journal**, **Iona’s Shuttle**, and **Selvedge Shears** as you play. Iona’s Shuttle records a walk like a Route Spool. Banners woven with it can be mounted on **Bound Route Locks** in Adventure Mode. The **Shuttle Seals** light up as you clear rooms.
 
-Install the mod from the same release as the map. Extract the world folder into your Fabric profile’s `saves` folder, then open it in **Singleplayer**. [Download The Last Shuttle](https://github.com/jade-loom/WalkingLoom/releases/download/v1.7.2/the-last-shuttle-1.7.2.zip)
+Install the mod from the same release as the map. Extract the world folder into your Fabric profile’s `saves` folder, then open it in **Singleplayer**. [Download The Last Shuttle](https://github.com/jade-loom/WalkingLoom/releases/download/v1.7.3/the-last-shuttle-1.7.3.zip)
 
 Prefer to experiment in Creative? The lock gallery has both lock types, woven banners, and in-world guides. [Download the Creative lock gallery](https://github.com/jade-loom/WalkingLoom/releases/download/v1.2.0/walking-loom-creative-lock-gallery.zip)
 

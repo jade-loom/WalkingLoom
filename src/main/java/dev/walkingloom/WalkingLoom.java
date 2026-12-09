@@ -1,5 +1,6 @@
 package dev.walkingloom;
 
+import com.mojang.serialization.Codec;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -52,6 +53,8 @@ import java.util.Map;
 
 public final class WalkingLoom implements ModInitializer {
     public static final String ID = "walkingloom";
+    static final AttachmentType<String> ACTIVE_ROOM_LOADOUT =
+            AttachmentRegistry.createPersistent(id("active_room_loadout"), Codec.STRING);
     static final AttachmentType<Map<String, Integer>> ROOM_HINT_SECONDS = AttachmentRegistry.create(
             id("room_hint_time"), builder -> builder.persistent(RoomHints.CLOCK_CODEC).copyOnDeath()
                     .syncWith(ByteBufCodecs.fromCodec(RoomHints.CLOCK_CODEC), AttachmentSyncPredicate.targetOnly()));

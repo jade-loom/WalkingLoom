@@ -8,9 +8,11 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.LoomMenu;
@@ -34,6 +36,8 @@ final class EscapeRoomPlaytest {
 
     static void verify(ClientGameTestContext context, TestServerContext server, boolean legacy) {
         if (!legacy) {
+            context.waitFor(client -> client.player.getInventory().getItem(1).is(WalkingLoom.SPOOL)
+                    && client.player.getInventory().getItem(2).is(WalkingLoom.WORKSHOP_SPOOL), 40);
             verifyTimedHints(context, server);
             verifyFirstRoomWorkshop(context, server);
         }
@@ -64,6 +68,9 @@ final class EscapeRoomPlaytest {
         walkThroughDoor(context, server, high);
 
         Room loomRoom = ROOMS.get(2);
+        if (!legacy) {
+            context.waitFor(client -> client.player.getInventory().getItem(1).is(WalkingLoom.WORKSHOP_SPOOL), 40);
+        }
         server.runOnServer(game -> recordAndWeave(game.getPlayerList().getPlayers().getFirst(),
                 WEAVE_BARREL, 0, 1, RECORD_START, LOOM, WEAVE));
         context.waitTicks(6);
@@ -78,6 +85,7 @@ final class EscapeRoomPlaytest {
 
         Room comparison = ROOMS.get(3);
         if (!legacy) {
+            context.waitFor(client -> client.player.getInventory().getItem(4).is(WalkingLoom.LENS), 40);
             inspectLock(context, server, comparison, "last-shuttle-lens-rejected");
         }
         server.runOnServer(game -> {
@@ -106,6 +114,9 @@ final class EscapeRoomPlaytest {
         walkThroughDoor(context, server, comparison);
 
         Room east = ROOMS.get(4);
+        if (!legacy) {
+            context.waitFor(client -> client.player.getInventory().getItem(1).is(Items.SMOOTH_SANDSTONE), 40);
+        }
         server.runOnServer(game -> {
             ServerPlayer player = game.getPlayerList().getPlayers().getFirst();
             player.setItemInHand(InteractionHand.MAIN_HAND, supply(player.level(), EAST_BARREL, 0));
@@ -149,6 +160,7 @@ final class EscapeRoomPlaytest {
         walkThroughDoor(context, server, bridgeRoom);
 
         Room reverseRoom = ROOMS.get(6);
+        context.waitFor(client -> client.player.getInventory().getItem(1).is(WalkingLoom.REVERSE_BOBBIN), 40);
         context.takeScreenshot("mill-unwinding");
         server.runOnServer(game -> {
             var player = game.getPlayerList().getPlayers().getFirst();
@@ -247,8 +259,37 @@ final class EscapeRoomPlaytest {
             var player = game.getPlayerList().getPlayers().getFirst();
             placeKey(player, SPOOL_LOCK, Direction.NORTH, FIRST);
             complete(player, SPOOL_LOCK, Direction.NORTH, FIRST);
+            ItemStack journal = journal();
+            journal.set(DataComponents.CUSTOM_NAME, Component.literal("Test keeper"));
+            player.getInventory().setItem(22, journal);
+            player.getInventory().setItem(23, new ItemStack(Items.DIAMOND));
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.STICK));
+            player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
         });
         walkThroughGate(context, server, FIRST_GATE);
+
+        context.waitFor(client -> client.player.getInventory().getItem(1).is(WalkingLoom.SHEARS), 40);
+        server.runOnServer(game -> {
+            var player = game.getPlayerList().getPlayers().getFirst();
+            var inventory = player.getInventory();
+            require(inventory.getItem(0).is(WalkingLoom.JOURNAL)
+                            && inventory.getItem(0).getHoverName().getString().equals("Test keeper"),
+                    "The room reset did not preserve the player's journal");
+            require(inventory.getItem(2).is(WalkingLoom.LENS) && inventory.getItem(3).is(WalkingLoom.BANNER_ITEM),
+                    "The bound key station did not supply its tools");
+            for (int slot = 4; slot < inventory.getContainerSize(); slot++) {
+                require(inventory.getItem(slot).isEmpty(), "The room reset left old gear in inventory slot " + slot);
+            }
+            require(player.getOffhandItem().isEmpty() && player.getItemBySlot(EquipmentSlot.HEAD).isEmpty(),
+                    "The room reset left equipment behind");
+            inventory.setItem(20, new ItemStack(Items.STICK));
+        });
+        context.waitTicks(4);
+        server.runOnServer(game -> {
+            var inventory = game.getPlayerList().getPlayers().getFirst().getInventory();
+            require(inventory.getItem(20).is(Items.STICK), "The kit reset repeated without a room transition");
+            inventory.setItem(20, ItemStack.EMPTY);
+        });
 
         useJournal(server);
         context.waitFor(client -> client.screen != null && client.screen.getTitle().getString().equals("Keeper’s Journal"), 40);
@@ -327,7 +368,7 @@ final class EscapeRoomPlaytest {
         server.runOnServer(game -> {
             var player = game.getPlayerList().getPlayers().getFirst();
             for (int tick = 0; tick < 40; tick++) {
-                RoomHints.tick(player.level(), second.latch(), second.number());
+                RoomHints.tick(player.level(), second.latch(), second.number(), null);
             }
             require(RoomHints.seconds(player, second.latch()) == 0, "Room one advanced room two's hint timer");
             require(RoomHints.seconds(player, first.latch()) == 0, "Practice advanced the first main room's hint timer");
@@ -340,7 +381,7 @@ final class EscapeRoomPlaytest {
                 var player = game.getPlayerList().getPlayers().getFirst();
                 int remaining = unlockTime - RoomHints.seconds(player, first.latch(), 1);
                 for (int tick = 0; tick < remaining * 20; tick++) {
-                    RoomHints.tick(player.level(), first.latch(), first.number());
+                    RoomHints.tick(player.level(), first.latch(), first.number(), null);
                 }
                 require(RoomHints.seconds(player, first.latch(), 1) == unlockTime, "Hint timer missed its threshold");
             });
@@ -492,6 +533,7 @@ final class EscapeRoomPlaytest {
         } finally {
             context.getInput().releaseKey(options -> options.keyUp);
         }
+        context.waitTicks(2);
     }
 
     private static boolean isOpen(net.minecraft.world.level.Level level, Room room) {

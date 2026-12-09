@@ -2,6 +2,10 @@
 
 The releases include separate mod JAR and world ZIP downloads. The Classic world for 1.0–1.1 uses regular Route Locks so the five-room course can run with those original builds. The 1.2 world has Bound Route Locks. The journal and other workshop tools appear from 1.3 onward.
 
+## 1.7.3
+
+- The Last Shuttle now replaces your inventory with the current room’s supplies when you cross into a different room or practice station. Your Keeper’s Journal travels with you.
+
 ## 1.7.2
 
 - Gave the Yarn Rack its own wood texture and matched the texture scale to the shelves, posts, and yarn bundles.

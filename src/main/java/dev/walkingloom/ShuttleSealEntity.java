@@ -16,6 +16,7 @@ import org.jspecify.annotations.Nullable;
 
 final class ShuttleSealEntity extends BlockEntity {
     private @Nullable BlockPos trigger;
+    private @Nullable RoomLoadout loadout;
     private int chapter;
 
     ShuttleSealEntity(BlockPos pos, BlockState state) {
@@ -28,11 +29,16 @@ final class ShuttleSealEntity extends BlockEntity {
         setChanged();
     }
 
+    void setLoadout(RoomLoadout loadout) {
+        this.loadout = loadout;
+        setChanged();
+    }
+
     static void tick(Level level, BlockPos pos, BlockState state, ShuttleSealEntity seal) {
         if (!(level instanceof ServerLevel server) || seal.trigger == null) {
             return;
         }
-        RoomHints.tick(server, pos, seal.chapter);
+        RoomHints.tick(server, pos, seal.chapter, seal.loadout);
         if (state.getValue(ShuttleSealBlock.SEALED) || !level.hasChunkAt(seal.trigger)) {
             return;
         }
@@ -56,6 +62,7 @@ final class ShuttleSealEntity extends BlockEntity {
         super.loadAdditional(input);
         trigger = input.read("trigger", BlockPos.CODEC).orElse(null);
         chapter = input.getIntOr("chapter", 0);
+        loadout = input.read("loadout", RoomLoadout.CODEC).orElse(null);
     }
 
     @Override
@@ -63,5 +70,6 @@ final class ShuttleSealEntity extends BlockEntity {
         super.saveAdditional(output);
         output.storeNullable("trigger", BlockPos.CODEC, trigger);
         output.putInt("chapter", chapter);
+        output.storeNullable("loadout", RoomLoadout.CODEC, loadout);
     }
 }

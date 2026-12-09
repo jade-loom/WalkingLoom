@@ -89,12 +89,22 @@ final class FirstRoomWorkshop {
         level.setBlockAndUpdate(LEVER, Blocks.LEVER.defaultBlockState().setValue(LeverBlock.FACE, AttachFace.WALL)
                 .setValue(LeverBlock.FACING, Direction.SOUTH));
         level.setBlockAndUpdate(REPAIR_SOCKET.above(), Blocks.AIR.defaultBlockState());
-        barrel(level, BENCH_SUPPLIES, new ItemStack(WalkingLoom.SPOOL), new ItemStack(WalkingLoom.WORKSHOP_SPOOL),
-                new ItemStack(Items.ORANGE_BANNER, 16), new ItemStack(Items.CYAN_BANNER, 16));
-        barrel(level, BOUND_SUPPLIES, shears(level, false), new ItemStack(WalkingLoom.LENS),
-                key(level, PRACTICE_MATCH, DyeColor.LIGHT_BLUE, "Practice key", false).copyWithCount(4),
+        var kits = practiceKits(level);
+        barrel(level, BENCH_SUPPLIES, kits.get(1).toArray(ItemStack[]::new));
+        List<ItemStack> bound = kits.get(2);
+        barrel(level, BOUND_SUPPLIES, bound.get(0), bound.get(1), bound.get(2),
                 key(level, PRACTICE_WRONG, DyeColor.RED, "Low-match key", false), shears(level, false));
-        barrel(level, REPAIR_SUPPLIES, repairSupplies(level, false));
+        barrel(level, REPAIR_SUPPLIES, kits.get(3).toArray(ItemStack[]::new));
+    }
+
+    static List<List<ItemStack>> practiceKits(ServerLevel level) {
+        return List.of(
+                List.of(),
+                List.of(new ItemStack(WalkingLoom.SPOOL), new ItemStack(WalkingLoom.WORKSHOP_SPOOL),
+                        new ItemStack(Items.ORANGE_BANNER, 16), new ItemStack(Items.CYAN_BANNER, 16)),
+                List.of(shears(level, false), new ItemStack(WalkingLoom.LENS),
+                        key(level, PRACTICE_MATCH, DyeColor.LIGHT_BLUE, "Practice key", false).copyWithCount(4)),
+                List.of(repairSupplies(level, false)));
     }
 
     private static void gate(ServerLevel level, BlockPos pos, BlockPos lock) {
@@ -116,8 +126,8 @@ final class FirstRoomWorkshop {
                 "Open Hints for this station.",
                 "More clues unlock after 30,",
                 "75, and 150 seconds here.",
-                "",
-                "The practice gates stay open.",
+                "Each room gives its own kit.",
+                "Your journal stays with you.",
                 "Reopen the journal after",
                 "entering each new room.");
         map(level, 1, 46, Direction.EAST, "BENCH", "Record and weave", teal,
@@ -151,8 +161,8 @@ final class FirstRoomWorkshop {
                 "the gate then stays open.");
         map(level, 15, 34, Direction.WEST, "SECOND PRACTICE GATE", "Swap the bound key", purple,
                 "Lens on lock: 80% needed.",
-                "1. Take the shears and blue",
-                "    key from the barrel.",
+                "1. Find the shears and blue",
+                "    key in your hotbar.",
                 "2. Break the red banner.",
                 "3. Sneak-right-click the",
                 "    lock top with the blue key.",
@@ -160,7 +170,7 @@ final class FirstRoomWorkshop {
                 "5. On cyan, with empty hands,",
                 "    right-click lock and walk.");
         map(level, 15, 19, Direction.WEST, "REPAIR BENCH", "Caps and chisel", copper,
-                "Take a stone cap and chisel.",
+                "Find the cap and chisel.",
                 "Put a cap on the gold socket.",
                 "Jump up onto the new step.",
                 "",

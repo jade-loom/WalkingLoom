@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.List;
@@ -53,7 +54,7 @@ public final class RoomHints {
                 && player.level().getBlockState(seal).is(WalkingLoom.SHUTTLE_SEAL);
     }
 
-    static void tick(ServerLevel level, BlockPos seal, int chapter) {
+    static void tick(ServerLevel level, BlockPos seal, int chapter, @Nullable RoomLoadout loadout) {
         if (chapter < 1 || chapter > WorkshopPayload.CHAPTERS) {
             return;
         }
@@ -66,6 +67,9 @@ public final class RoomHints {
                 continue;
             }
             String key = key(level, seal, practice);
+            if (loadout != null) {
+                loadout.equip(player, key, practice);
+            }
             Map<String, Integer> progress = player.getAttachedOrElse(WalkingLoom.ROOM_HINT_SECONDS, Map.of());
             int seconds = progress.getOrDefault(key, 0);
             if (seconds >= UNLOCK_SECONDS.getLast()) {

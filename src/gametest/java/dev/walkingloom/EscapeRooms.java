@@ -122,6 +122,7 @@ final class EscapeRooms {
                     FirstRoomWorkshop.reset(game.overworld());
                 }
                 var player = game.getPlayerList().getPlayers().getFirst();
+                player.removeAttached(WalkingLoom.ACTIVE_ROOM_LOADOUT);
                 player.removeAttached(WalkingLoom.ROOM_HINT_SECONDS);
                 player.removeAttached(WalkingLoom.ROOM_HINT_PARTIAL_SECONDS);
                 var inventory = player.getInventory();
@@ -294,14 +295,26 @@ final class EscapeRooms {
         for (BlockPos socket : List.of(FIRST_SOCKET, SECOND_SOCKET)) {
             level.setBlockAndUpdate(socket.above(), Blocks.AIR.defaultBlockState());
         }
-        barrel(level, WEAVE_BARREL, new ItemStack(legacy ? WalkingLoom.SPOOL : WalkingLoom.WORKSHOP_SPOOL),
-                new ItemStack(Items.ORANGE_BANNER, 8), shears(level, legacy));
-        barrel(level, MATCH_BARREL, shears(level, legacy), key(level, MATCH, DyeColor.LIGHT_BLUE, "Candidate A", legacy),
-                key(level, REJECT, DyeColor.YELLOW, "Candidate B", legacy), legacy ? ItemStack.EMPTY : new ItemStack(WalkingLoom.LENS));
+        ItemStack[] weaving = {new ItemStack(legacy ? WalkingLoom.SPOOL : WalkingLoom.WORKSHOP_SPOOL),
+                new ItemStack(Items.ORANGE_BANNER, 8), shears(level, legacy)};
+        ItemStack[] comparison = {shears(level, legacy), key(level, MATCH, DyeColor.LIGHT_BLUE, "Candidate A", legacy),
+                key(level, REJECT, DyeColor.YELLOW, "Candidate B", legacy), legacy ? ItemStack.EMPTY : new ItemStack(WalkingLoom.LENS)};
+        ItemStack[] repairs = repairSupplies(level, legacy);
+        barrel(level, WEAVE_BARREL, weaving);
+        barrel(level, MATCH_BARREL, comparison);
+        barrel(level, EAST_BARREL, repairs);
 
-        barrel(level, EAST_BARREL, repairSupplies(level, legacy));
         if (!legacy) {
             MillRooms.reset(level);
+            List<ItemStack> reverseKit = List.of(new ItemStack(WalkingLoom.REVERSE_BOBBIN));
+            List<List<ItemStack>> kits = List.of(List.of(), List.of(), List.of(weaving), List.of(comparison),
+                    List.of(repairs), List.of(), reverseKit, reverseKit);
+            List<BlockPos> seals = ROOMS.stream().map(Room::latch).toList();
+            for (int i = 0; i < kits.size(); i++) {
+                var roomKits = i == 0 ? FirstRoomWorkshop.practiceKits(level) : List.of(kits.get(i));
+                ((ShuttleSealEntity) Objects.requireNonNull(level.getBlockEntity(seals.get(i))))
+                        .setLoadout(new RoomLoadout(seals, roomKits));
+            }
         }
     }
 
